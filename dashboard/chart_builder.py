@@ -89,6 +89,8 @@ SLOT_TITLES: dict[str, str] = {
 CROP_TO_DATA: set[str] = {"HY_OAS", "CB_GOLD_CUM_1", "CB_GOLD_GDP_1"}
 # 가로축 시작을 다른 지표에 맞출 차트 (SKEW는 1990년~, 마진부채는 1997년~ — 나란히 비교하기 좋게)
 X_START_LIKE: dict[str, str] = {"SKEW": "MARGIN_DEBT"}
+# 가로축을 고정 날짜부터 보여줄 차트 (SOFR−IORB는 IORB가 생긴 2021년 7월부터 있지만 2022년부터 봄)
+X_START: dict[str, str] = {"SOFR_SPR": "2022-01-01"}
 # S&P500·금·10년물 비교선을 겹치지 않을 차트
 NO_BENCHMARK: set[str] = {"CAPE", "SKEW", "MARGIN_DEBT", "DEBT_TOTAL", "DEBT_SHORT", "DEBT_SHORT_SHARE"}
 # 단독으로 그리지 않을 (합친 차트에 종속될) 지표
@@ -186,6 +188,8 @@ class ChartBuilder:
             ref = self._raw.get(X_START_LIKE.get(slot[0].key))
             if ref is not None and not ref.empty and not slot[0].series.empty:
                 fig.update_xaxes(range=[ref.index[0], max(ref.index[-1], slot[0].series.index[-1])])
+            if slot[0].key in X_START and not slot[0].series.empty:
+                fig.update_xaxes(range=[pd.Timestamp(X_START[slot[0].key]), slot[0].series.index[-1]])
             figures.append((fig, slot))
 
         return figures
