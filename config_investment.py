@@ -28,6 +28,14 @@ VALUATION: list[IndicatorMeta] = [
         when_down="주가가 조정받거나(분모인 GDP는 안정적인데 분자인 시가총액이 하락), 경제성장이 주가 상승을 앞지를 때 하락합니다. 2008년, 2020년 초처럼 급락하는 구간은 시장이 저평가 영역에 들어섰다는 신호로 해석되기도 합니다.",
     ),
     IndicatorMeta(
+        key="BUFFETT_EST", name_ko="버핏 지표 실시간 추정 (S&P500 환산)", name_en="Buffett Indicator (Real-time Estimate)",
+        description="공식 버핏 지표의 시가총액(연준 Z.1)은 분기에 한 번, 분기가 끝나고 약 10주 뒤에야 발표돼 늘 2~5개월 늦습니다. 이 추정치는 가장 최근 분기말 시가총액에 그 뒤 S&P500 등락률을 곱해 오늘 시가총액을 어림하고, 그날까지 발표된 최신 분기 GDP로 나눠 매일 갱신합니다. 새 Z.1이 나오면 그 분기말 값으로 다시 맞춰집니다. S&P500은 대형주 지수라 중소형주가 따로 움직인 분기엔 공식치와 몇 %p 차이가 날 수 있습니다.",
+        direction="↑고평가", source="FRED: BOGZ1LM883164115Q × SP500 등락률 ÷ GDP", category=1,
+        fred_id=None, unit="%",
+        when_up="분기말 이후 S&P500이 오르면 같은 비율로 올라갑니다. 공식 지표가 아직 반영하지 못한 최근 랠리를 미리 보여줍니다.",
+        when_down="분기말 이후 S&P500이 내리거나, 새 분기 GDP가 발표돼 분모가 커지면 내려갑니다.",
+    ),
+    IndicatorMeta(
         key="CAPE", name_ko="실러 CAPE 비율 (경기조정 PER)", name_en="Shiller CAPE Ratio",
         description="노벨경제학상 수상자 로버트 실러 교수가 만든 밸류에이션 지표로, S&P500 주가를 최근 10년 평균 인플레이션 조정 이익으로 나눈 값입니다. 한 해 이익만 쓰는 일반 PER과 달리 경기순환에 따른 이익 급등락(호황기 과대평가·불황기 과소평가)의 왜곡을 걸러내, 장기 밸류에이션을 볼 때 더 안정적인 척도로 평가받습니다.",
         direction="↑고평가", source="multpl.com (Shiller 데이터)", category=1,

@@ -91,7 +91,7 @@ class CombinedDashboard:
         print(f"       수집 완료: {len(inf_raw)}개 시리즈\n")
 
         print("[4/8]  투자·한국 데이터 수집")
-        inv_raw = self._collect_investment_data()
+        inv_raw = self._collect_investment_data(liq_raw.get("SPX"))
         kr_raw  = self._load_korea_data() if KR_ENABLED else {}
         print(f"       수집 완료: {len(inv_raw) + len(kr_raw)}개 시리즈\n")
 
@@ -108,6 +108,7 @@ class CombinedDashboard:
         inf_released = FredClient(liq_cfg.FRED_API_KEY).fetch_batch_release_dates(inf_cfg.ALL_INDICATORS)
         inv_released = self._derived_release_dates({
             "BUFFETT":      [inv_cfg.EQUITY_MV_FRED_ID, inv_cfg.GDP_FRED_ID],
+            "BUFFETT_EST":  ["SP500", inv_cfg.EQUITY_MV_FRED_ID, inv_cfg.GDP_FRED_ID],
             "INTEREST_GDP": ["A091RC1Q027SBEA", inv_cfg.GDP_FRED_ID],
         })
 
@@ -232,8 +233,8 @@ class CombinedDashboard:
 
     # ── 투자(밸류에이션·심리) 파이프라인 ─────────────────────────────
 
-    def _collect_investment_data(self) -> dict:
-        """버핏 지표(시가총액/GDP), CAPE, SKEW, 마진부채를 수집·계산합니다."""
+    def _collect_investment_data(self, spx: pd.Series = None) -> dict:
+        """버핏 지표(시가총액/GDP, 공식·실시간 추정), CAPE, SKEW, 마진부채를 수집·계산합니다."""
         fred_client = FredClient(liq_cfg.FRED_API_KEY)
         equity_mv = fred_client.fetch_series(
             inv_cfg.EQUITY_MV_FRED_ID, divisor=1_000, label="전체 상장기업 시가총액 (원시)"
@@ -247,6 +248,12 @@ class CombinedDashboard:
             print(f"  ✅  버핏 지표 (계산됨)                       [BUFFETT]  {len(raw['BUFFETT'])} pts")
         else:
             raw["BUFFETT"] = pd.Series(dtype=float, name="BUFFETT")
+
+        if not equity_mv.empty and not gdp.empty and spx is not None and not spx.empty:
+            raw["BUFFETT_EST"] = self._buffett_realtime(equity_mv, gdp, spx)
+            print(f"  ✅  버핏 지표 실시간 추정 (계산됨)            [BUFFETT_EST]  {len(raw['BUFFETT_EST'])} pts")
+        else:
+            raw["BUFFETT_EST"] = pd.Series(dtype=float, name="BUFFETT_EST")
 
         raw["CAPE"]        = self._fetch_shiller_cape()
         raw["SKEW"]        = self._fetch_cboe_skew()
@@ -273,6 +280,22 @@ class CombinedDashboard:
 
         raw.update(self._fetch_imf_gold())
         return raw
+
+    @staticmethod
+    def _buffett_realtime(mv: pd.Series, gdp: pd.Series, spx: pd.Series) -> pd.Series:
+        """
+        Z.1 시가총액은 분기말 수치가 약 10주 뒤에야 나오므로, 가장 최근 분기말 시가총액에
+        그 뒤 S&P500 등락률을 곱해 오늘 시가총액을 추정하고 그날까지 나온 최신 GDP로 나눕니다.
+        ponytail: S&P500(대형주)으로 전체 시장을 대신함 — 중소형주가 따로 놀면 분기 사이 오차가
+        쌓였다가 다음 Z.1 발표 때 맞춰짐. 더 정확히 하려면 전체시장 지수(Wilshire 5000 등)로 교체.
+        """
+        mv = mv.copy()
+        mv.index = mv.index + pd.offsets.QuarterEnd(0)   # FRED는 분기 첫날로 표기하지만 값은 분기말 잔액
+        spx = spx.dropna().sort_index()
+        anchor_mv  = mv.reindex(spx.index, method="ffill")                  # 그날 기준 가장 최근 분기말 시가총액
+        anchor_spx = spx.asof(mv.index).set_axis(mv.index).reindex(spx.index, method="ffill")  # 그 분기말 S&P500
+        gdp_daily  = gdp.reindex(spx.index, method="ffill")                 # 그날까지 나온 최신 분기 GDP
+        return (anchor_mv * spx / anchor_spx / gdp_daily * 100).dropna().rename("BUFFETT_EST")
 
     @staticmethod
     def _fetch_imf_gold() -> dict[str, pd.Series]:

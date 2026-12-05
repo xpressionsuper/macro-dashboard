@@ -46,6 +46,8 @@ COMBINED_CHARTS: dict[str, list[str]] = {
     # 물가: 헤드라인 vs 근원
     "CPI_ALL":  ["CPI_CORE", "STICKY"],
     "PCE_ALL":  ["PCE_CORE"],
+    # 투자 ① 버핏 지표: 공식(분기) + 실시간 추정(일간)
+    "BUFFETT":  ["BUFFETT_EST"],
     # 투자 ③ 정부부채: 단기·장기 국채 잔액
     "DEBT_SHORT": ["DEBT_LONG"],
     # 투자 ④ 중앙은행 금: 순매입 상위 10개국 누적 순매입 한 차트 / GDP 상위 10개국 보유량 한 차트 (키는 순위 자리)
@@ -69,6 +71,7 @@ SLOT_TITLES: dict[str, str] = {
     "HY_OAS":         "크레딧 스프레드 (HY · BBB · IG)",
     "CPI_ALL":        "소비자물가 (헤드라인 · 근원 · 끈적한 물가, YoY)",
     "PCE_ALL":        "PCE 물가 (헤드라인 · 근원, YoY)",
+    "BUFFETT":        "버핏 지표 (공식 분기 · 실시간 추정)",
     "DEBT_SHORT":     "국채 잔액 (단기 · 장기)",
     "CB_GOLD_CUM_1": "순매입 상위 10개국 중앙은행 금 누적 순매입 (2010년~, 톤)",
     "CB_GOLD_GDP_1": "GDP 상위 10개국 중앙은행 금 보유량 (톤)",
