@@ -11,12 +11,15 @@ main_combined.py ─ 유동성 + 경기침체 통합 대시보드 진입점
   python main_combined.py
 """
 
+import io
 import os
 from pathlib import Path
+import re
 import sys
 import time
 import warnings
 from datetime import datetime
+from urllib.parse import urljoin
 
 warnings.filterwarnings("ignore")
 
@@ -531,18 +534,27 @@ class CombinedDashboard:
 
     @staticmethod
     def _fetch_shiller_cape() -> pd.Series:
-        """multpl.com에서 실러 CAPE 월간 시계열을 가져옵니다 (키 불필요)."""
+        """
+        Shiller 교수 공식 사이트(shillerdata.com)의 ie_data.xls에서 월간 CAPE를 가져옵니다 (키 불필요).
+        파일 주소는 갱신될 때마다 바뀌므로 페이지에서 링크를 찾아 받음.
+        (예전 출처 multpl.com은 2026-11 말부터 접속 거부, Yale 주소 파일은 2023-09에 갱신 중단)
+        """
         label, sid = "실러 CAPE 비율", "CAPE"
         try:
-            tables = pd.read_html(
-                "https://www.multpl.com/shiller-pe/table/by-month",
-            )
-            df = tables[0]
+            page = requests.get("https://shillerdata.com/", timeout=30).text
+            link = re.search(r'href="([^"]*ie_data\.xls[^"]*)"', page).group(1)
+            xls = requests.get(urljoin("https://shillerdata.com/", link), timeout=60).content
+            df = pd.read_excel(io.BytesIO(xls), sheet_name="Data", header=7, usecols="A,M")
+            df.columns = ["Date", "CAPE"]
+            df = df.apply(pd.to_numeric, errors="coerce").dropna()
+            # 날짜가 2026.1(=10월)·2026.01(=1월)처럼 '연도.월' 소수로 적혀 있음
+            year  = df["Date"].astype(int)
+            month = ((df["Date"] - year) * 100).round().astype(int)
             s = pd.Series(
-                df["Value"].astype(float).values,
-                index=pd.to_datetime(df["Date"]),
+                df["CAPE"].values,
+                index=pd.to_datetime(dict(year=year, month=month, day=1)),
                 name=sid,
-            ).sort_index().dropna()
+            ).sort_index()
             print(f"  ✅  {label:<36} [{sid}]  {len(s)} pts")
             return s
         except Exception as exc:

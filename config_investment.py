@@ -4,7 +4,7 @@ config_investment.py ─ 투자 밸류에이션·심리 모니터 전역 설정 
 =====================================================================
 버핏 지표·CAPE 등 장기 밸류에이션 지표와, SKEW·마진부채 등 시장 심리·
 레버리지 지표를 다룹니다. FRED에 없는 시리즈(CAPE, SKEW, 마진부채)는
-main_combined.py에서 CBOE·multpl.com·FINRA 공개 페이지를 직접 읽어옵니다.
+main_combined.py에서 CBOE·shillerdata.com·FINRA 공개 페이지를 직접 읽어옵니다.
 """
 
 from config import IndicatorMeta
@@ -38,7 +38,7 @@ VALUATION: list[IndicatorMeta] = [
     IndicatorMeta(
         key="CAPE", name_ko="실러 CAPE 비율 (경기조정 PER)", name_en="Shiller CAPE Ratio",
         description="노벨경제학상 수상자 로버트 실러 교수가 만든 밸류에이션 지표로, S&P500 주가를 최근 10년 평균 인플레이션 조정 이익으로 나눈 값입니다. 한 해 이익만 쓰는 일반 PER과 달리 경기순환에 따른 이익 급등락(호황기 과대평가·불황기 과소평가)의 왜곡을 걸러내, 장기 밸류에이션을 볼 때 더 안정적인 척도로 평가받습니다.",
-        direction="↑고평가", source="multpl.com (Shiller 데이터)", category=1,
+        direction="↑고평가", source="shillerdata.com (Shiller 교수 원본 ie_data.xls)", category=1,
         fred_id=None, unit="배",
         when_up="주가가 장기 평균 이익보다 훨씬 빠르게 오를 때 상승합니다. 역사적 평균은 약 17배이며, 30배를 넘는 구간은 1929년 대공황 직전, 2000년 닷컴버블 등 소수의 극단적 시기에만 나타났습니다.",
         when_down="주가 조정이나 기업이익 증가가 주가 상승을 앞지를 때 하락합니다. 10배 안팎까지 떨어지는 건 1920년대 말, 1980년대 초처럼 시장이 극도로 저평가됐던 드문 구간입니다.",
