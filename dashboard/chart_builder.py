@@ -84,6 +84,10 @@ SLOT_TITLES: dict[str, str] = {
 # 지표 데이터가 벤치마크(S&P500·금)보다 짧아 앞부분이 비는 차트 — 가로축을 지표 기간으로 자름
 # (FRED의 ICE BofA 스프레드는 최근 약 3년치만 공개)
 CROP_TO_DATA: set[str] = {"HY_OAS", "CB_GOLD_CUM_1", "CB_GOLD_GDP_1"}
+# 가로축 시작을 다른 지표에 맞출 차트 (SKEW는 1990년~, 마진부채는 1997년~ — 나란히 비교하기 좋게)
+X_START_LIKE: dict[str, str] = {"SKEW": "MARGIN_DEBT"}
+# S&P500·금·10년물 비교선을 겹치지 않을 차트
+NO_BENCHMARK: set[str] = {"CAPE", "SKEW", "MARGIN_DEBT", "DEBT_TOTAL", "DEBT_SHORT"}
 # 단독으로 그리지 않을 (합친 차트에 종속될) 지표
 SKIP_SOLO: set[str] = set().union(*COMBINED_CHARTS.values())
 
@@ -176,6 +180,9 @@ class ChartBuilder:
                 dated = [r.series for r in slot if not r.series.empty]
                 if dated:
                     fig.update_xaxes(range=[min(s.index[0] for s in dated), max(s.index[-1] for s in dated)])
+            ref = self._raw.get(X_START_LIKE.get(slot[0].key))
+            if ref is not None and not ref.empty and not slot[0].series.empty:
+                fig.update_xaxes(range=[ref.index[0], max(ref.index[-1], slot[0].series.index[-1])])
             figures.append((fig, slot))
 
         return figures
@@ -266,8 +273,8 @@ class ChartBuilder:
 
     @classmethod
     def _benchmarks_for(cls, key: str) -> list:
-        """미국 지표엔 S&P500·금, 한국 수급엔 KOSPI, 한국 부동산·CAPE엔 겹치지 않음, 중앙은행 금 매입엔 금 가격만."""
-        if key.startswith("KR_APT_") or key == "CAPE":
+        """미국 지표엔 S&P500·금, 한국 수급엔 KOSPI, 한국 부동산·NO_BENCHMARK엔 겹치지 않음, 중앙은행 금 매입엔 금 가격만."""
+        if key.startswith("KR_APT_") or key in NO_BENCHMARK:
             return []
         if key.startswith("CB_GOLD_"):
             return [b for b in cls._BENCHMARKS if b[0] == "GOLD"]
