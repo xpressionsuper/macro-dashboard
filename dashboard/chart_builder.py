@@ -266,8 +266,8 @@ class ChartBuilder:
 
     @classmethod
     def _benchmarks_for(cls, key: str) -> list:
-        """미국 지표엔 S&P500·금, 한국 수급엔 KOSPI, 한국 부동산엔 겹치지 않음, 중앙은행 금 매입엔 금 가격만."""
-        if key.startswith("KR_APT_"):
+        """미국 지표엔 S&P500·금, 한국 수급엔 KOSPI, 한국 부동산·CAPE엔 겹치지 않음, 중앙은행 금 매입엔 금 가격만."""
+        if key.startswith("KR_APT_") or key == "CAPE":
             return []
         if key.startswith("CB_GOLD_"):
             return [b for b in cls._BENCHMARKS if b[0] == "GOLD"]
