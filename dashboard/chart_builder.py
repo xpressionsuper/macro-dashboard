@@ -92,7 +92,9 @@ X_START_LIKE: dict[str, str] = {"SKEW": "MARGIN_DEBT"}
 # 가로축을 고정 날짜부터 보여줄 차트 (SOFR−IORB는 IORB가 생긴 2021년 7월부터 있지만 2022년부터 봄)
 X_START: dict[str, str] = {"SOFR_SPR": "2022-01-01"}
 # S&P500·금·10년물 비교선을 겹치지 않을 차트
-NO_BENCHMARK: set[str] = {"CAPE", "SKEW", "MARGIN_DEBT", "DEBT_TOTAL", "DEBT_SHORT", "DEBT_SHORT_SHARE"}
+NO_BENCHMARK: set[str] = {"CAPE", "SKEW", "DEBT_TOTAL", "DEBT_SHORT", "DEBT_SHORT_SHARE", "INTEREST_GDP"}
+# S&P500 비교선만 겹칠 차트
+SPX_ONLY: set[str] = {"MARGIN_DEBT"}
 # 단독으로 그리지 않을 (합친 차트에 종속될) 지표
 SKIP_SOLO: set[str] = set().union(*COMBINED_CHARTS.values())
 
@@ -280,11 +282,13 @@ class ChartBuilder:
 
     @classmethod
     def _benchmarks_for(cls, key: str) -> list:
-        """미국 지표엔 S&P500·금, 한국 수급엔 KOSPI, 한국 부동산·NO_BENCHMARK엔 겹치지 않음, 중앙은행 금 매입엔 금 가격만."""
+        """미국 지표엔 S&P500·금, 한국 수급엔 KOSPI, 한국 부동산·NO_BENCHMARK엔 겹치지 않음, 중앙은행 금 매입엔 금 가격만, SPX_ONLY엔 S&P500만."""
         if key.startswith("KR_APT_") or key in NO_BENCHMARK:
             return []
         if key.startswith("CB_GOLD_"):
             return [b for b in cls._BENCHMARKS if b[0] == "GOLD"]
+        if key in SPX_ONLY:
+            return [b for b in cls._BENCHMARKS if b[0] == "SPX"]
         return cls._BENCHMARKS_KR if key.startswith("KR_") else cls._BENCHMARKS
 
     def _add_benchmark_overlays(self, fig: go.Figure, row: int, benchmarks: list) -> None:
