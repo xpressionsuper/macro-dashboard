@@ -90,7 +90,7 @@ CROP_TO_DATA: set[str] = {"HY_OAS", "CB_GOLD_CUM_1", "CB_GOLD_GDP_1"}
 # 가로축 시작을 다른 지표에 맞출 차트 (SKEW는 1990년~, 마진부채는 1997년~ — 나란히 비교하기 좋게)
 X_START_LIKE: dict[str, str] = {"SKEW": "MARGIN_DEBT"}
 # S&P500·금·10년물 비교선을 겹치지 않을 차트
-NO_BENCHMARK: set[str] = {"CAPE", "SKEW", "MARGIN_DEBT", "DEBT_TOTAL", "DEBT_SHORT"}
+NO_BENCHMARK: set[str] = {"CAPE", "SKEW", "MARGIN_DEBT", "DEBT_TOTAL", "DEBT_SHORT", "DEBT_SHORT_SHARE"}
 # 단독으로 그리지 않을 (합친 차트에 종속될) 지표
 SKIP_SOLO: set[str] = set().union(*COMBINED_CHARTS.values())
 
