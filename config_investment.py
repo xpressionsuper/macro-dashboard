@@ -108,6 +108,14 @@ GOV_DEBT: list[IndicatorMeta] = [
         when_down="금리가 하락해 차환 비용이 낮아지거나, 경제성장(GDP)이 부채 증가 속도보다 빠를 때 하락합니다.",
     ),
     IndicatorMeta(
+        key="INTEREST_GDP_EST", name_ko="연방정부 이자비용/GDP 추정 (월간)", name_en="Federal Interest Expense / GDP (Monthly Estimate)",
+        description="공식 이자비용(BEA)은 분기가 끝나고 약 4주 뒤에 나와 늘 1~4개월 늦습니다. 이 추정치는 재무부가 매달 공개하는 '이자 붙는 국채 전체의 평균금리 × 국채 총잔액'의 변화율을 가장 최근 분기 공식치에 이어 붙여 매달 갱신합니다. 시장금리(10년물 등)가 아니라 이미 발행된 국채의 평균금리를 쓰는 이유는, 금리가 바뀌어도 새로 발행·차환되는 국채에만 반영되기 때문입니다. 공식치가 있는 분기에는 그 분기 3개월 추정치의 평균이 공식치와 같도록 맞춰집니다.",
+        direction="↑재정 압박 증가", source="재무부 평균금리 × MSPD 총잔액 (BEA 이자비용에 맞춤) ÷ GDP", category=3,
+        fred_id=None, unit="%",
+        when_up="저금리 시절 국채가 만기 도래해 더 높은 금리로 차환되면서 평균금리가 오르거나, 국채 잔액이 늘 때 상승합니다.",
+        when_down="평균금리가 내려가거나, 새 분기 GDP가 발표돼 분모가 커질 때 하락합니다.",
+    ),
+    IndicatorMeta(
         key="DEBT_SHORT_SHARE", name_ko="국채 중 단기채 비중", name_en="Short-Term Debt Share",
         description="발행된 국채(단기+장기) 중 만기 1년 이하 단기채(Bills)가 차지하는 비율입니다. 재무부는 통상 이 비중을 15~20% 안팎으로 관리하려 하는데, 이보다 높아지면 그만큼 자주 차환해야 해서 금리 변동에 취약해지고, 금리 상승기에는 이자비용(위 지표)이 더 빠르게 튀어 오르는 구조가 됩니다.",
         direction="↑차환 위험 증가", source="파생 계산 (DEBT_SHORT ÷ (DEBT_SHORT+DEBT_LONG))", category=3,

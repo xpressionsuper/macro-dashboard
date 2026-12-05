@@ -273,6 +273,13 @@ class CombinedDashboard:
         else:
             raw["INTEREST_GDP"] = pd.Series(dtype=float, name="INTEREST_GDP")
 
+        avg_rate = self._fetch_treasury_avg_rate()
+        if not interest.empty and not gdp.empty and not avg_rate.empty and not raw["DEBT_TOTAL"].empty:
+            raw["INTEREST_GDP_EST"] = self._interest_realtime(interest, gdp, avg_rate, raw["DEBT_TOTAL"])
+            print(f"  ✅  이자비용/GDP 추정 (계산됨)               [INTEREST_GDP_EST]  {len(raw['INTEREST_GDP_EST'])} pts")
+        else:
+            raw["INTEREST_GDP_EST"] = pd.Series(dtype=float, name="INTEREST_GDP_EST")
+
         short, long_ = raw["DEBT_SHORT"], raw["DEBT_LONG"]
         if not short.empty and not long_.empty:
             df3 = pd.DataFrame({"SHORT": short, "LONG": long_}).dropna()
@@ -464,6 +471,51 @@ class CombinedDashboard:
         except Exception as exc:
             print(f"  ❌  {'아파트 실거래 중위가격':<30} [MOLIT]  최종 실패 → {exc}")
         return out
+
+    @staticmethod
+    def _interest_realtime(interest: pd.Series, gdp: pd.Series, rate: pd.Series, debt: pd.Series) -> pd.Series:
+        """
+        BEA 이자비용은 분기가 끝나고 약 4주 뒤에 나오므로, 매달 나오는 '국채 평균금리 × 총잔액'(이자 부담 지수)의
+        변화율로 그 뒤 달을 이어 붙입니다. 공식 분기값 ÷ 그 분기 3개월 평균 지수 = 환산 비율이고,
+        각 달은 그 달이 속한(없으면 가장 최근) 공식 분기의 비율을 씁니다 → 공식 분기의 3개월 평균은 공식치와 같음.
+        BEA 이자비용엔 연금 관련 이자 등 국채 이자 외 항목도 있어 지수 자체를 그대로 쓰지 않고 비율로 맞춤.
+        """
+        monthly = lambda s: s.groupby(s.index.to_period("M")).last()
+        cost = (monthly(rate) * monthly(debt)).dropna()
+        cost_q = cost.groupby(cost.index.asfreq("Q")).mean()
+        cost_q.index = cost_q.index.start_time                     # FRED 분기 표기(분기 첫날)에 맞춤
+        scale = (interest / cost_q).dropna()
+        months = cost.index.to_timestamp()                          # 각 달 1일
+        est = (cost.values * scale.reindex(months, method="ffill").values
+               / gdp.reindex(months, method="ffill").values * 100)
+        return pd.Series(est, index=cost.index.to_timestamp(how="end").normalize(), name="INTEREST_GDP_EST").dropna()
+
+    @staticmethod
+    def _fetch_treasury_avg_rate() -> pd.Series:
+        """재무부가 매달 공개하는 이자 붙는 국채 전체의 평균금리(%)를 가져옵니다 (키 불필요)."""
+        label, sid = "국채 평균금리 (원시)", "AVG_RATE"
+        try:
+            resp = requests.get(
+                "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/avg_interest_rates",
+                params={
+                    "fields": "record_date,avg_interest_rate_amt",
+                    "filter": "security_desc:eq:Total Interest-bearing Debt",
+                    "sort": "record_date",
+                    "page[size]": 5000,
+                },
+                timeout=30,
+            )
+            df = pd.DataFrame(resp.json()["data"])
+            s = pd.Series(
+                pd.to_numeric(df["avg_interest_rate_amt"], errors="coerce").values,
+                index=pd.to_datetime(df["record_date"]),
+                name=sid,
+            ).sort_index().dropna()
+            print(f"  ✅  {label:<36} [{sid}]  {len(s)} pts")
+            return s
+        except Exception as exc:
+            print(f"  ❌  {label:<36} [{sid}]  최종 실패 → {exc}")
+            return pd.Series(dtype=float, name=sid)
 
     @staticmethod
     def _fetch_treasury_total_debt() -> pd.Series:
