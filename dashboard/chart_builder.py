@@ -91,6 +91,22 @@ CROP_TO_DATA: set[str] = {"HY_OAS", "CB_GOLD_CUM_1", "CB_GOLD_GDP_1"}
 X_START_LIKE: dict[str, str] = {"SKEW": "MARGIN_DEBT"}
 # 가로축을 고정 날짜부터 보여줄 차트 (SOFR−IORB는 IORB가 생긴 2021년 7월부터 있지만 2022년부터 봄)
 X_START: dict[str, str] = {"SOFR_SPR": "2022-01-01"}
+# 차트에 음영으로 표시할 역사적 사건 (시작월, 끝월, 이름, 이름 좌우 이동 px) — 대략 주식시장 고점~저점 구간.
+# 이름은 그래프 위 여백에 세로로 씀. 1987~2022년은 사건이 몰려 있어 휴대폰 폭(1년≈1.9px)에서도
+# 이름 사이가 13px 이상 되도록 좌우로 벌림
+EVENT_BANDS: dict[str, list[tuple[str, str, str, int]]] = {
+    "CAPE": [
+        ("1929-09", "1932-06", "대공황", 0),
+        ("1973-01", "1974-10", "오일쇼크", 0),
+        ("1987-08", "1987-12", "블랙먼데이", -4),
+        ("1997-07", "1998-10", "IMF 외환위기", -6),
+        ("2000-03", "2002-10", "닷컴 버블", 3),
+        ("2007-10", "2009-03", "서브프라임", 6),
+        ("2020-02", "2020-03", "코로나", 2),
+        ("2022-01", "2022-10", "금리 인상", 13),
+    ],
+}
+EVENT_LABEL_SPACE = 70   # 사건 이름을 쓸 위 여백 (그만큼 차트 높이도 늘려 그래프 영역은 그대로)
 # 차트별로 겹칠 비교선 (SPX=S&P500, GOLD=금, DGS10=미국 10년물). 여기 없는 미국 지표는 셋 다 겹침
 _NONE: tuple = ()
 BENCHMARKS_BY_KEY: dict[str, tuple[str, ...]] = {
@@ -210,6 +226,16 @@ class ChartBuilder:
                 fig.update_xaxes(range=[ref.index[0], max(ref.index[-1], slot[0].series.index[-1])])
             if slot[0].key in X_START and not slot[0].series.empty:
                 fig.update_xaxes(range=[pd.Timestamp(X_START[slot[0].key]), slot[0].series.index[-1]])
+            events = EVENT_BANDS.get(slot[0].key, [])
+            for start, end, label, xshift in events:
+                fig.add_vrect(x0=start, x1=end, fillcolor="#ea5a52", opacity=0.16, line_width=0, layer="below")
+                mid = pd.Timestamp(start) + (pd.Timestamp(end) - pd.Timestamp(start)) / 2
+                fig.add_annotation(x=mid, y=1, yref="paper", yanchor="bottom", yshift=4, xshift=xshift,
+                                   text=label, textangle=-90, showarrow=False,
+                                   font=dict(size=10, color=AXIS_COLOR))
+            if events:
+                fig.update_layout(height=fig.layout.height + EVENT_LABEL_SPACE,
+                                  margin=dict(t=fig.layout.margin.t + EVENT_LABEL_SPACE))
             figures.append((fig, slot))
 
         return figures
