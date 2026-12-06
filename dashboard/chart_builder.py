@@ -96,10 +96,12 @@ _NONE: tuple = ()
 BENCHMARKS_BY_KEY: dict[str, tuple[str, ...]] = {
     # 유동성: 연준 공급
     "DISC_WIN": ("SPX",), "RESERVES": ("SPX",), "RRP": ("SPX",), "SRF": ("SPX",),
+    # 유동성: 재무부
+    "TGA": ("SPX",),
     # 유동성: 합성·금융시장
     "SOFR_SPR": ("SPX",), "VIX": ("SPX",),
     "NFCI": ("DGS10",), "HY_OAS": ("DGS10",), "SOFR": ("DGS10",),
-    "DGS10": _NONE, "DFII10": _NONE, "TERM_PREMIUM": _NONE,
+    "DGS10": ("SPX",), "DFII10": ("SPX",), "TERM_PREMIUM": ("SPX",),
     # 경기침체: 노동·소비·생산
     "ICSA_R": _NONE, "CCSA": _NONE, "PAYEMS": _NONE, "JOLTS": _NONE, "QUITS": _NONE,
     "RSAFS": _NONE, "INDPRO": _NONE, "UMCSENT": _NONE, "DGORDER": _NONE, "CCDELQ": _NONE,
