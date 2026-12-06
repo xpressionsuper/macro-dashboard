@@ -106,8 +106,15 @@ MARKET_EVENTS: list[tuple[str, str, str, int]] = [
 ]
 # 사건을 표시할 차트 (차트 대표 키). 각 차트의 보이는 연도 범위와 겹치는 사건만 그림
 EVENT_CHARTS: set[str] = {
-    "BS", "FED_COUPONS", "TGA", "NET_LIQ", "M2", "M2_YOY", "FEDFUNDS", "NFCI", "VIX", "DGS10",
-    "BUFFETT", "CAPE", "MARGIN_DEBT",
+    # 유동성
+    "BS", "FED_COUPONS", "SRF", "RRP", "RESERVES", "DISC_WIN", "TGA", "NET_LIQ", "SOFR_SPR", "M2", "M2_YOY",
+    "FEDFUNDS", "SOFR", "HY_OAS", "NFCI", "VIX", "DGS10", "DFII10", "TERM_PREMIUM",
+    # 투자
+    "BUFFETT", "CAPE", "SKEW", "MARGIN_DEBT", "DEBT_TOTAL", "DEBT_SHORT", "DEBT_SHORT_SHARE",
+    # 물가
+    "CPI_ALL", "SHELTER", "PCE_ALL", "PPI", "OIL", "WAGE",
+    # 경기침체
+    "ICSA_R", "CCSA", "PAYEMS", "JOLTS", "QUITS", "RSAFS", "INDPRO", "UMCSENT", "DGORDER", "CCDELQ",
 }
 EVENT_LABEL_SPACE = 70     # 사건 이름을 쓸 위 여백 (그만큼 차트 높이도 늘려 그래프 영역은 그대로)
 EVENT_SHIFT_MIN_YEARS = 60  # 이보다 긴 기간을 보여주는 차트에서만 이름을 좌우로 벌림
