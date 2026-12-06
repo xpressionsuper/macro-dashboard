@@ -139,6 +139,9 @@ body { background: var(--bg); color: var(--text); font-family: var(--font);
             border-radius: 999px; }
 .row-chart { flex: 0 1 648px; min-width: 0; }
 .row-chart .chart-wrap { background: transparent; border: none; padding: 0; }
+/* 휴대폰에서 차트를 누르면 Plotly가 누르는 동안 페이지 전체(html)의 커서를 바꾸는데,
+   그러면 브라우저 기본 탭 하이라이트(반투명 파랑)가 화면 전체에 칠해져 번쩍임 → 페이지 전체에서 끔 */
+html { -webkit-tap-highlight-color: transparent; }
 
 .row-updown { flex: 1 1 220px; min-width: 200px; display: flex; flex-direction: column; gap: 10px; }
 .detail-row { font-size: 14px; line-height: 1.65; color: var(--text-2);
