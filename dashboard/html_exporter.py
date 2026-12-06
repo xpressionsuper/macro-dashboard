@@ -137,7 +137,7 @@ body { background: var(--bg); color: var(--text); font-family: var(--font);
 .ov-hint  { color: var(--text); font-size: 15px; font-weight: 600; }
 .ov-close { color: var(--text-2); font-size: 14px; padding: 8px 16px; border: 1px solid var(--border-2);
             border-radius: 999px; }
-.row-chart { flex: 0 1 540px; min-width: 0; }
+.row-chart { flex: 0 1 648px; min-width: 0; }
 .row-chart .chart-wrap { background: transparent; border: none; padding: 0; }
 
 .row-updown { flex: 1 1 220px; min-width: 200px; display: flex; flex-direction: column; gap: 10px; }

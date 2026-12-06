@@ -197,9 +197,9 @@ class ChartBuilder:
             self._add_slot_traces(fig, slot, 1)
             self._add_benchmark_overlays(fig, 1, self._benchmarks_for(slot[0].key))
             title = SLOT_TITLES.get(slot[0].key) or " & ".join(r.name_ko for r in slot)
-            self._apply_layout(fig, height=330, title=title)
+            self._apply_layout(fig, height=396, title=title)
             if sum(len(t.name or "") for t in fig.data) > 40:   # 범례가 길어 여러 줄이 되면 제목과 겹치므로 차트 아래로
-                fig.update_layout(height=380, legend=dict(yanchor="top", y=-0.12),
+                fig.update_layout(height=456, legend=dict(yanchor="top", y=-0.12),
                                   margin=dict(t=40, b=90))
             if slot[0].key in CROP_TO_DATA:
                 dated = [r.series for r in slot if not r.series.empty]
