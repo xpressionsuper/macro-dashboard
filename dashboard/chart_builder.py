@@ -91,10 +91,26 @@ CROP_TO_DATA: set[str] = {"HY_OAS", "CB_GOLD_CUM_1", "CB_GOLD_GDP_1"}
 X_START_LIKE: dict[str, str] = {"SKEW": "MARGIN_DEBT"}
 # 가로축을 고정 날짜부터 보여줄 차트 (SOFR−IORB는 IORB가 생긴 2021년 7월부터 있지만 2022년부터 봄)
 X_START: dict[str, str] = {"SOFR_SPR": "2022-01-01"}
-# S&P500·금·10년물 비교선을 겹치지 않을 차트
-NO_BENCHMARK: set[str] = {"CAPE", "SKEW", "DEBT_TOTAL", "DEBT_SHORT", "DEBT_SHORT_SHARE", "INTEREST_GDP"}
-# S&P500 비교선만 겹칠 차트
-SPX_ONLY: set[str] = {"MARGIN_DEBT"}
+# 차트별로 겹칠 비교선 (SPX=S&P500, GOLD=금, DGS10=미국 10년물). 여기 없는 미국 지표는 셋 다 겹침
+_NONE: tuple = ()
+BENCHMARKS_BY_KEY: dict[str, tuple[str, ...]] = {
+    # 유동성: 연준 공급
+    "DISC_WIN": ("SPX",), "RESERVES": ("SPX",), "RRP": ("SPX",), "SRF": ("SPX",),
+    # 유동성: 합성·금융시장
+    "SOFR_SPR": ("SPX",), "VIX": ("SPX",),
+    "NFCI": ("DGS10",), "HY_OAS": ("DGS10",), "SOFR": ("DGS10",),
+    "DGS10": _NONE, "DFII10": _NONE, "TERM_PREMIUM": _NONE,
+    # 경기침체: 노동·소비·생산
+    "ICSA_R": _NONE, "CCSA": _NONE, "PAYEMS": _NONE, "JOLTS": _NONE, "QUITS": _NONE,
+    "RSAFS": _NONE, "INDPRO": _NONE, "UMCSENT": _NONE, "DGORDER": _NONE, "CCDELQ": _NONE,
+    # 물가
+    "CPI_ALL": _NONE, "SHELTER": _NONE, "PCE_ALL": _NONE, "PPI": _NONE, "OIL": _NONE,
+    "WAGE": ("DGS10",),
+    # 투자
+    "BUFFETT": _NONE, "CAPE": _NONE, "SKEW": _NONE, "MARGIN_DEBT": ("SPX",),
+    "DEBT_TOTAL": _NONE, "DEBT_SHORT": _NONE, "INTEREST_GDP": _NONE,
+    "DEBT_SHORT_SHARE": ("DGS10",),
+}
 # 단독으로 그리지 않을 (합친 차트에 종속될) 지표
 SKIP_SOLO: set[str] = set().union(*COMBINED_CHARTS.values())
 
@@ -282,13 +298,13 @@ class ChartBuilder:
 
     @classmethod
     def _benchmarks_for(cls, key: str) -> list:
-        """미국 지표엔 S&P500·금, 한국 수급엔 KOSPI, 한국 부동산·NO_BENCHMARK엔 겹치지 않음, 중앙은행 금 매입엔 금 가격만, SPX_ONLY엔 S&P500만."""
-        if key.startswith("KR_APT_") or key in NO_BENCHMARK:
+        """미국 지표엔 S&P500·금·10년물(BENCHMARKS_BY_KEY로 차트별 조정), 한국 수급엔 KOSPI, 한국 부동산엔 없음, 중앙은행 금 매입엔 금 가격만."""
+        if key.startswith("KR_APT_"):
             return []
         if key.startswith("CB_GOLD_"):
             return [b for b in cls._BENCHMARKS if b[0] == "GOLD"]
-        if key in SPX_ONLY:
-            return [b for b in cls._BENCHMARKS if b[0] == "SPX"]
+        if key in BENCHMARKS_BY_KEY:
+            return [b for b in cls._BENCHMARKS if b[0] in BENCHMARKS_BY_KEY[key]]
         return cls._BENCHMARKS_KR if key.startswith("KR_") else cls._BENCHMARKS
 
     def _add_benchmark_overlays(self, fig: go.Figure, row: int, benchmarks: list) -> None:
