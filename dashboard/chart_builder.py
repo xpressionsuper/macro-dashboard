@@ -101,7 +101,7 @@ BENCHMARKS_BY_KEY: dict[str, tuple[str, ...]] = {
     # 유동성: 합성·금융시장
     "SOFR_SPR": ("SPX",), "VIX": ("SPX",),
     "NFCI": ("DGS10",), "HY_OAS": ("DGS10",), "SOFR": ("DGS10",),
-    "DGS10": ("SPX",), "DFII10": ("SPX",), "TERM_PREMIUM": ("SPX",),
+    "DGS10": ("SPX",), "DFII10": ("GOLD",), "TERM_PREMIUM": ("SPX",),
     # 경기침체: 노동·소비·생산
     "ICSA_R": _NONE, "CCSA": _NONE, "PAYEMS": _NONE, "JOLTS": _NONE, "QUITS": _NONE,
     "RSAFS": _NONE, "INDPRO": _NONE, "UMCSENT": _NONE, "DGORDER": _NONE, "CCDELQ": _NONE,
