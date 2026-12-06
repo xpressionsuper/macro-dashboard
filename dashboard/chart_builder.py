@@ -92,21 +92,25 @@ X_START_LIKE: dict[str, str] = {"SKEW": "MARGIN_DEBT"}
 # 가로축을 고정 날짜부터 보여줄 차트 (SOFR−IORB는 IORB가 생긴 2021년 7월부터 있지만 2022년부터 봄)
 X_START: dict[str, str] = {"SOFR_SPR": "2022-01-01"}
 # 차트에 음영으로 표시할 역사적 사건 (시작월, 끝월, 이름, 이름 좌우 이동 px) — 대략 주식시장 고점~저점 구간.
-# 이름은 그래프 위 여백에 세로로 씀. 1987~2022년은 사건이 몰려 있어 휴대폰 폭(1년≈1.9px)에서도
-# 이름 사이가 13px 이상 되도록 좌우로 벌림
-EVENT_BANDS: dict[str, list[tuple[str, str, str, int]]] = {
-    "CAPE": [
-        ("1929-09", "1932-06", "대공황", 0),
-        ("1973-01", "1974-10", "오일쇼크", 0),
-        ("1987-08", "1987-12", "블랙먼데이", -4),
-        ("1997-07", "1998-10", "IMF 외환위기", -6),
-        ("2000-03", "2002-10", "닷컴 버블", 3),
-        ("2007-10", "2009-03", "서브프라임", 6),
-        ("2020-02", "2020-03", "코로나", 2),
-        ("2022-01", "2022-10", "금리 인상", 13),
-    ],
+# 이름은 그래프 위 여백에 오른쪽으로 기울여 씀. 좌우 이동은 CAPE처럼 기간이 아주 긴 차트에만 적용 —
+# 1987~2022년은 사건이 몰려 있어 휴대폰 폭(1년≈1.9px)에서도 이름이 겹치지 않게 벌림
+MARKET_EVENTS: list[tuple[str, str, str, int]] = [
+    ("1929-09", "1932-06", "대공황", 0),
+    ("1973-01", "1974-10", "오일쇼크", 0),
+    ("1987-08", "1987-12", "블랙먼데이", -4),
+    ("1997-07", "1998-10", "IMF 외환위기", -6),
+    ("2000-03", "2002-10", "닷컴 버블", 3),
+    ("2007-10", "2009-03", "서브프라임", 6),
+    ("2020-02", "2020-03", "코로나", 2),
+    ("2022-01", "2022-10", "금리 인상", 13),
+]
+# 사건을 표시할 차트 (차트 대표 키). 각 차트의 보이는 연도 범위와 겹치는 사건만 그림
+EVENT_CHARTS: set[str] = {
+    "BS", "FED_COUPONS", "TGA", "NET_LIQ", "M2", "M2_YOY", "FEDFUNDS", "NFCI", "VIX", "DGS10",
+    "BUFFETT", "CAPE", "MARGIN_DEBT",
 }
-EVENT_LABEL_SPACE = 70   # 사건 이름을 쓸 위 여백 (그만큼 차트 높이도 늘려 그래프 영역은 그대로)
+EVENT_LABEL_SPACE = 70     # 사건 이름을 쓸 위 여백 (그만큼 차트 높이도 늘려 그래프 영역은 그대로)
+EVENT_SHIFT_MIN_YEARS = 60  # 이보다 긴 기간을 보여주는 차트에서만 이름을 좌우로 벌림
 # 차트별로 겹칠 비교선 (SPX=S&P500, GOLD=금, DGS10=미국 10년물). 여기 없는 미국 지표는 셋 다 겹침
 _NONE: tuple = ()
 BENCHMARKS_BY_KEY: dict[str, tuple[str, ...]] = {
@@ -226,19 +230,49 @@ class ChartBuilder:
                 fig.update_xaxes(range=[ref.index[0], max(ref.index[-1], slot[0].series.index[-1])])
             if slot[0].key in X_START and not slot[0].series.empty:
                 fig.update_xaxes(range=[pd.Timestamp(X_START[slot[0].key]), slot[0].series.index[-1]])
-            events = EVENT_BANDS.get(slot[0].key, [])
-            for start, end, label, xshift in events:
-                fig.add_vrect(x0=start, x1=end, fillcolor="#ea5a52", opacity=0.16, line_width=0, layer="below")
-                mid = pd.Timestamp(start) + (pd.Timestamp(end) - pd.Timestamp(start)) / 2
-                fig.add_annotation(x=mid, y=1, yref="paper", yanchor="bottom", yshift=4, xshift=xshift,
-                                   text=label, textangle=-90, showarrow=False,
-                                   font=dict(size=10, color=AXIS_COLOR))
-            if events:
-                fig.update_layout(height=fig.layout.height + EVENT_LABEL_SPACE,
-                                  margin=dict(t=fig.layout.margin.t + EVENT_LABEL_SPACE))
+            if slot[0].key in EVENT_CHARTS:
+                self._add_events(fig)
             figures.append((fig, slot))
 
         return figures
+
+    # ── 역사적 사건 음영 ─────────────────────────────────────────────
+
+    @staticmethod
+    def _add_events(fig: go.Figure) -> None:
+        """차트에 보이는 연도 범위(지정 범위, 없으면 전체 선의 범위) 안에 들어오는 사건만 음영·이름으로 표시."""
+        if fig.layout.xaxis.range:
+            x0, x1 = (pd.Timestamp(v) for v in fig.layout.xaxis.range)
+        else:
+            xs = [pd.to_datetime(t.x) for t in fig.data if t.x is not None and len(t.x)]
+            if not xs:
+                return
+            x0, x1 = min(x.min() for x in xs), max(x.max() for x in xs)
+        shift_ok = (x1 - x0).days / 365 > EVENT_SHIFT_MIN_YEARS
+        added = False
+        for start, end, label, xshift in MARKET_EVENTS:
+            s, e = max(pd.Timestamp(start), x0), min(pd.Timestamp(end), x1)   # 범위 밖으로 삐져나간 부분은 자름
+            if s > e:
+                continue
+            fig.add_vrect(x0=s, x1=e, fillcolor="#ea5a52", opacity=0.16, line_width=0, layer="below")
+            fig.add_annotation(x=s + (e - s) / 2, y=1, yref="paper", xanchor="left", yanchor="bottom",
+                               yshift=4, xshift=xshift if shift_ok else 0,
+                               text=label, textangle=-70, showarrow=False,
+                               font=dict(size=10, color=AXIS_COLOR))
+            added = True
+        if not added:
+            return
+        # 기울인 이름이 오른쪽으로 뻗으므로 오른쪽 여백도 조금 더
+        m = fig.layout.margin
+        grow, margin = EVENT_LABEL_SPACE, dict(t=m.t + EVENT_LABEL_SPACE, r=m.r + 20)
+        if len(fig.data) > 1 and fig.layout.legend.y == 1.0:
+            # 그래프 바로 위 범례는 사건 이름 자리와 겹치고, 휴대폰에선 여러 줄로 접혀 제목까지 덮음 → 아래로 (긴 범례와 같은 방식)
+            grow += 90 - m.b
+            margin["b"] = 90
+            fig.update_layout(legend=dict(yanchor="top", y=-0.12))
+        fig.update_layout(height=fig.layout.height + grow, margin=margin)
+        # Plotly는 이름 글씨 폭까지 넣어 가로축을 늘림(좁은 화면에서 CAPE가 2050년까지) → 데이터 범위로 고정
+        fig.update_xaxes(range=[x0, x1])
 
     # ── 슬롯별 트레이스 추가 ─────────────────────────────────────────
 
