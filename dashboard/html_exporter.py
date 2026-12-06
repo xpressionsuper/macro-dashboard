@@ -249,6 +249,42 @@ _JS_NAV = """
       function () { flash('Failed', 'fail'); }
     );
   });
+
+  // 휴대폰: 점선·값 표시를 손가락으로 누르고 있는 동안만 보여줌.
+  // Plotly 기본은 누르는 동안 '드래그 중'(_dragging)이라 표시를 막고, 손을 떼면 탭으로 보고 표시를 띄우는데
+  // 마우스아웃이 없어 계속 남음. 그래서 누르는 순간 '드래그 중'을 꺼서(dragmode:false라 드래그 기능은 원래 없음)
+  // 손가락 위치로 직접 띄우고 — 이러면 뗄 때 Plotly의 탭 처리도 건너뜀 — 떼면 지움.
+  // 그래도 손을 뗀 뒤 늦게 뜨는 표시(50ms 지연분·브라우저가 흉내 낸 마우스 이벤트)는 이벤트에서 바로 지움
+  if (isPhone) {
+    var touching = null;
+    var showAt = function (gd, t) {
+      var r = gd.getBoundingClientRect(), s = gd._fullLayout._size;
+      Plotly.Fx.hover(gd, { xpx: t.clientX - r.left - s.l, ypx: t.clientY - r.top - s.t },
+                      gd._fullLayout._subplots.cartesian);
+    };
+    document.addEventListener('touchstart', function (e) {
+      touching = e.target.closest('.js-plotly-plot');
+      if (!touching) return;
+      touching._dragging = false;   // 차트 요소의 Plotly 핸들러가 먼저 켜 둔 것을 끔 (이 리스너는 document라 나중에 실행)
+      showAt(touching, e.touches[0]);
+    }, { passive: true });
+    document.addEventListener('touchmove', function (e) {
+      if (touching) showAt(touching, e.touches[0]);
+    }, { passive: true });
+    var release = function () {
+      var gd = touching; touching = null;
+      if (gd) Plotly.Fx.unhover(gd);
+    };
+    document.addEventListener('touchend', release, { passive: true });
+    document.addEventListener('touchcancel', release, { passive: true });
+    document.querySelectorAll('.js-plotly-plot').forEach(function (gd) {
+      var clearLate = function () {
+        if (touching !== gd) setTimeout(function () { if (touching !== gd) Plotly.Fx.unhover(gd); }, 60);
+      };
+      gd.on('plotly_hover', clearLate);
+      gd.on('plotly_click', clearLate);
+    });
+  }
 })();
 </script>
 """
