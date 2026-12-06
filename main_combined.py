@@ -2,7 +2,7 @@
 """
 main_combined.py ─ 유동성 + 경기침체 통합 대시보드 진입점
 =====================================================================
-유동성 모니터(카테고리 ①~⑤)와 경기침체 모니터(카테고리 ⑥~⑨)를
+유동성·투자·물가·경기침체(·한국) 모니터를 이 순서대로
 하나의 사이드바·하나의 HTML 파일로 합칩니다. 각 파이프라인의 데이터
 수집·진단 로직은 main.py / main_recession.py 것을 그대로 재사용하고,
 카테고리 번호만 겹치지 않게 밀어서 합칩니다.
@@ -62,10 +62,12 @@ from notify.telegram_sender      import TelegramSender
 from main import MacroDashboard as _YahooFetcher   # Yahoo 벤치마크 fetch 재사용
 
 OUTPUT_HTML  = "combined_dashboard.html"
-REC_OFFSET   = 5    # 경기침체 카테고리 번호를 5만큼 밀어 유동성(1~5)과 겹치지 않게 함
-INF_OFFSET   = 9    # 물가 카테고리 번호를 9만큼 밀어 유동성+침체(1~9)와 겹치지 않게 함
-INV_OFFSET   = 13   # 투자 카테고리 번호를 13만큼 밀어 앞의 세 대시보드(1~13)와 겹치지 않게 함
-KR_OFFSET    = INV_OFFSET + max(inv_cfg.CATEGORY_META)   # 한국 카테고리는 투자 카테고리 바로 뒤부터 (투자에 카테고리가 늘어도 안 겹침)
+# 화면·사이드바 순서 = 카테고리 번호 순: 유동성(1~5) → 투자 → 물가 → 경기침체 → 한국.
+# 각 그룹은 앞 그룹 마지막 번호 바로 뒤부터 (앞 그룹에 카테고리가 늘어도 안 겹침)
+INV_OFFSET   = 5
+INF_OFFSET   = INV_OFFSET + max(inv_cfg.CATEGORY_META)
+REC_OFFSET   = INF_OFFSET + max(inf_cfg.CATEGORY_META)
+KR_OFFSET    = REC_OFFSET + max(rec_cfg.CATEGORY_META)
 KR_CACHE     = Path("kr_cache.pkl")   # 한국 데이터 주간 저장분 (GitHub Actions 캐시로 실행 간 유지)
 # 한국 주식 수급·부동산 켜기/끄기. False면 수집·진단·표시를 모두 건너뜀 (config_korea.py·수집 코드·API 키는 그대로 둠).
 # 다시 켜려면 True로 바꾸면 됨
@@ -162,9 +164,9 @@ class CombinedDashboard:
             data_sources="FRED · TreasuryDirect · NY Fed",
             sidebar_groups=[
                 ("유동성", list(liq_cfg.CATEGORY_META.keys())),
-                ("경기침체", [cat + REC_OFFSET for cat in rec_cfg.CATEGORY_META.keys()]),
-                ("물가", [cat + INF_OFFSET for cat in inf_cfg.CATEGORY_META.keys()]),
                 ("투자", [cat + INV_OFFSET for cat in inv_cfg.CATEGORY_META.keys()]),
+                ("물가", [cat + INF_OFFSET for cat in inf_cfg.CATEGORY_META.keys()]),
+                ("경기침체", [cat + REC_OFFSET for cat in rec_cfg.CATEGORY_META.keys()]),
                 *([("한국", [cat + KR_OFFSET for cat in kr_meta.keys()])] if KR_ENABLED else []),
             ],
             top_panel=capitulation.render_panel(merged_raw),
@@ -691,7 +693,7 @@ class CombinedDashboard:
         print("""
 ╔══════════════════════════════════════════════════════════════════════╗
 ║         🏦📉💵📈  미국 경기·유동성·물가·투자 통합 모니터              ║
-║  ①~⑤ 유동성   ⑥~⑨ 경기침체   ⑩~⑬ 물가   ⑭~⑰ 투자   ⑱~⑲ 한국 수급·부동산 ║
+║  ①~⑤ 유동성   ⑥~⑨ 투자   ⑩~⑫ 물가   ⑬~⑭ 경기침체   ⑮~ 한국 수급·부동산 ║
 ╚══════════════════════════════════════════════════════════════════════╝""")
 
 
