@@ -107,7 +107,7 @@ BENCHMARKS_BY_KEY: dict[str, tuple[str, ...]] = {
     "RSAFS": _NONE, "INDPRO": _NONE, "UMCSENT": _NONE, "DGORDER": _NONE, "CCDELQ": _NONE,
     # 물가
     "CPI_ALL": _NONE, "SHELTER": _NONE, "PCE_ALL": _NONE, "PPI": _NONE, "OIL": _NONE,
-    "WAGE": ("DGS10",),
+    "WAGE": _NONE,
     # 투자
     "BUFFETT": _NONE, "CAPE": _NONE, "SKEW": _NONE, "MARGIN_DEBT": ("SPX",),
     "DEBT_TOTAL": _NONE, "DEBT_SHORT": _NONE, "INTEREST_GDP": _NONE,
