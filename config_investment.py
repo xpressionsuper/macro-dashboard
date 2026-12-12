@@ -225,6 +225,36 @@ GOLD_SIGNALS: list[IndicatorMeta] = [
 ]
 
 
+# ══════════════════════════════════════════════════════════════════════
+#  ⑥ 주요국 재정 건전성 (IMF WEO, 연간)
+#  GDP 상위 ~30개국 중 '총부채/GDP'·'이자비용/GDP' 상위 N개국. 이름은 매 실행 갱신
+# ══════════════════════════════════════════════════════════════════════
+SOV_TOP_N = 10
+
+_SOV_DEBT_DESC = ("IMF 세계경제전망(WEO)의 일반정부 총부채(GGXWDG_NGDP, %GDP)입니다. GDP 상위 30개국 중 현재 "
+                  "부채비율이 높은 상위 10개국을 매 실행마다 새로 뽑습니다. 연간치이며 당해 연도 전망치는 뺐습니다. "
+                  "일본·그리스·이탈리아·미국처럼 100%를 크게 웃도는 나라들은 금리 변동에 재정이 더 취약합니다.")
+_SOV_INT_DESC = ("WEO 항등식에 따라 '기초재정수지(GGXONLB) - 전체재정수지(GGXCNL)'로 계산한 정부 이자비용(%GDP)입니다. "
+                 "부채 잔액뿐 아니라 '실제 재정을 얼마나 압박하는지'를 보여주는 체감 지표이며, GDP 상위 30개국 중 "
+                 "현재 이자비용 비율이 높은 상위 10개국을 뽑습니다. 금리 상승기엔 부채가 그대로여도 이 비율이 빠르게 오릅니다.")
+
+def _sov(prefix: str, desc: str, what: str, rank: int) -> IndicatorMeta:
+    first = rank == 1
+    return IndicatorMeta(
+        key=f"{prefix}{rank}", name_ko=f"{rank}위", name_en=f"Sovereign Fiscal — {what} #{rank}",
+        description=desc if first else "", direction="↑재정 부담 심각",
+        source="IMF WEO (SDMX)", category=6,
+        unit="%GDP", chg_as_point=True,
+        when_up="부채 잔액이 커지거나, 금리 상승으로 이자비용 비율이 오를 때 상승합니다.",
+        when_down="GDP 성장이 부채 증가를 앞지르거나, 금리가 낮아져 이자부담이 줄 때 하락합니다.",
+    )
+
+SOV_FISCAL: list[IndicatorMeta] = (
+    [_sov("SOV_DEBT_", _SOV_DEBT_DESC, "Gross Debt", r) for r in range(1, SOV_TOP_N + 1)]
+    + [_sov("SOV_INT_",  _SOV_INT_DESC,  "Interest Expense", r) for r in range(1, SOV_TOP_N + 1)]
+)
+
+
 CATEGORY_META: dict[int, tuple[str, str, list[IndicatorMeta]]] = {
     1: (
         "① 밸류에이션 지표",
@@ -251,6 +281,11 @@ CATEGORY_META: dict[int, tuple[str, str, list[IndicatorMeta]]] = {
         "CFTC 투기 손바뀜, 금-나스닥 분리의 날 — 금 단기 바닥·전환 확인용",
         GOLD_SIGNALS,
     ),
+    6: (
+        "⑥ 주요국 재정 건전성",
+        "GDP 상위 30개국 중 정부 총부채/GDP·이자비용/GDP가 심각한 상위 10개국 (IMF WEO, 연간 · 순위는 매 실행마다 갱신)",
+        SOV_FISCAL,
+    ),
 }
 
-ALL_INDICATORS: list[IndicatorMeta] = VALUATION + SENTIMENT + GOV_DEBT + CB_GOLD + GOLD_SIGNALS
+ALL_INDICATORS: list[IndicatorMeta] = VALUATION + SENTIMENT + GOV_DEBT + CB_GOLD + GOLD_SIGNALS + SOV_FISCAL

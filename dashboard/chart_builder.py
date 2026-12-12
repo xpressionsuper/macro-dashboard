@@ -55,6 +55,8 @@ COMBINED_CHARTS: dict[str, list[str]] = {
     # 투자 ④ 중앙은행 금: 순매입 상위 10개국 누적 순매입 한 차트 / GDP 상위 10개국 보유량 한 차트 (키는 순위 자리)
     "CB_GOLD_CUM_1": [f"CB_GOLD_CUM_{r}" for r in range(2, 11)],
     "CB_GOLD_GDP_1": [f"CB_GOLD_GDP_{r}" for r in range(2, 11)],
+    "SOV_DEBT_1":    [f"SOV_DEBT_{r}"    for r in range(2, 11)],
+    "SOV_INT_1":     [f"SOV_INT_{r}"     for r in range(2, 11)],
     # 한국 ①: 외국인·기관·개인·기타법인 한 차트 / ②: 기관 세부 7개 한 차트
     "KR_FOREIGN_NET": ["KR_INST_NET", "KR_INDIV_NET", "KR_CORP_NET"],
     "KR_PENSION_NET": ["KR_SECURITIES_NET", "KR_TRUST_NET", "KR_PE_NET",
@@ -78,6 +80,8 @@ SLOT_TITLES: dict[str, str] = {
     "DEBT_SHORT":     "국채 잔액 (단기 · 장기)",
     "CB_GOLD_CUM_1": "순매입 상위 10개국 중앙은행 금 누적 순매입 (2010년~, 톤)",
     "CB_GOLD_GDP_1": "GDP 상위 10개국 중앙은행 금 보유량 (톤)",
+    "SOV_DEBT_1":    "주요국 정부 총부채/GDP 상위 10개국 (IMF WEO, 연간)",
+    "SOV_INT_1":     "주요국 정부 이자비용/GDP 상위 10개국 (IMF WEO, 연간)",
     "KR_FOREIGN_NET": "외국인 누적 순매수",
     "KR_PENSION_NET": "기관 세부 수급",
     "KR_BOP_TOTAL_NET": "외국인 증권투자자금 유출입 (누적, 달러)",
@@ -86,7 +90,7 @@ SLOT_TITLES: dict[str, str] = {
 }
 # 지표 데이터가 벤치마크(S&P500·금)보다 짧아 앞부분이 비는 차트 — 가로축을 지표 기간으로 자름
 # (FRED의 ICE BofA 스프레드는 최근 약 3년치만 공개)
-CROP_TO_DATA: set[str] = {"HY_OAS", "CB_GOLD_CUM_1", "CB_GOLD_GDP_1"}
+CROP_TO_DATA: set[str] = {"HY_OAS", "CB_GOLD_CUM_1", "CB_GOLD_GDP_1", "SOV_DEBT_1", "SOV_INT_1"}
 # 가로축 시작을 다른 지표에 맞출 차트 (SKEW는 1990년~, 마진부채는 1997년~ — 나란히 비교하기 좋게)
 X_START_LIKE: dict[str, str] = {"SKEW": "MARGIN_DEBT"}
 # 가로축을 고정 날짜부터 보여줄 차트 (SOFR−IORB는 IORB가 생긴 2021년 7월부터 있지만 2022년부터 봄)
@@ -140,6 +144,7 @@ BENCHMARKS_BY_KEY: dict[str, tuple[str, ...]] = {
     "DEBT_TOTAL": _NONE, "DEBT_SHORT": _NONE, "INTEREST_GDP": _NONE,
     "DEBT_SHORT_SHARE": ("DGS10",),
     "CFTC_GOLD_NET": ("GOLD",), "GOLD_SEPARATION": ("SPX", "GOLD"),
+    "SOV_DEBT_1": _NONE, "SOV_INT_1": _NONE,
 }
 # 단독으로 그리지 않을 (합친 차트에 종속될) 지표
 SKIP_SOLO: set[str] = set().union(*COMBINED_CHARTS.values())

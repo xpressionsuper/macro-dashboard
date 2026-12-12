@@ -49,7 +49,7 @@ import config_korea as kr_cfg
 from data.fred_client      import FredClient
 from data.treasury_client  import TreasuryClient
 from data.derived          import DerivedCalculator
-from data                  import molit_client, imf_gold
+from data                  import molit_client, imf_gold, sov_fiscal
 from indicators.fed_supply       import FedSupplyGroup
 from indicators.treasury_channel import TreasuryChannelGroup
 from indicators.net_liquidity    import NetLiquidityGroup
@@ -294,7 +294,23 @@ class CombinedDashboard:
 
         raw["CFTC_GOLD_NET"] = self._fetch_cftc_gold_net()
         raw["GOLD_SEPARATION"] = self._compute_gold_separation(gold)
+
+        raw.update(self._fetch_sov_fiscal())
         return raw
+
+    @staticmethod
+    def _fetch_sov_fiscal() -> dict[str, pd.Series]:
+        """IMF WEO 주요국 정부부채/GDP·이자비용/GDP 상위 10개국씩. 이름은 매 실행 갱신."""
+        try:
+            raw, names = sov_fiscal.load(n=inv_cfg.SOV_TOP_N)
+            for meta in inv_cfg.SOV_FISCAL:
+                meta.name_ko = names.get(meta.key, meta.name_ko)
+            for key, s in raw.items():
+                print(f"  ✅  {key:<20} {names[key]:<12} [IMF WEO]  {len(s)} pts")
+            return raw
+        except Exception as exc:
+            print(f"  ❌  {'주요국 재정 건전성':<30} [IMF WEO]  최종 실패 → {exc}")
+            return {m.key: pd.Series(dtype=float, name=m.key) for m in inv_cfg.SOV_FISCAL}
 
     @staticmethod
     def _buffett_realtime(mv: pd.Series, gdp: pd.Series, spx: pd.Series) -> pd.Series:
