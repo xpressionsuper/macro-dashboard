@@ -33,8 +33,8 @@ def _fetch_annual(url: str) -> dict[str, pd.Series]:
 
 def load(n: int = 10, universe: int = 30) -> tuple[dict[str, pd.Series], dict[str, str]]:
     """(지표 키 → 시계열, 지표 키 → 그 자리에 뽑힌 나라 이름). 과거~최근 실적치만, 전망치는 버림."""
-    this_year = datetime.now().year
-    cutoff = pd.Timestamp(f"{this_year}-01-01")
+    # 당해 연도까지(IMF 추정치 포함)만 남기고 그 이후 전망치는 뺌
+    cutoff = pd.Timestamp(f"{datetime.now().year + 1}-01-01")
 
     debt = _fetch_annual(DEBT_URL)
     prim = _fetch_annual(PRIM_URL)
