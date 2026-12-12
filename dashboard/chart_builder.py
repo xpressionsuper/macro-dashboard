@@ -228,6 +228,12 @@ class ChartBuilder:
             if sum(len(t.name or "") for t in fig.data) > 40:   # 범례가 길어 여러 줄이 되면 제목과 겹치므로 차트 아래로
                 fig.update_layout(height=456, legend=dict(yanchor="top", y=-0.12),
                                   margin=dict(t=40, b=90))
+            # 트레이스가 많은 차트(중앙은행 금 10개국 등)는 unified 호버 박스가 플롯 영역을 넘어 잘림 → 차트 키우고 폰트 축소
+            if len(fig.data) >= 8:
+                fig.update_layout(
+                    height=(fig.layout.height or 396) + 120,
+                    hoverlabel=dict(font=dict(size=10)),
+                )
             if slot[0].key in CROP_TO_DATA:
                 dated = [r.series for r in slot if not r.series.empty]
                 if dated:
