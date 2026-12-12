@@ -5,7 +5,7 @@ FRED 원시 데이터에서 합성/파생 시계열을 생성합니다.
 
 파생 지표 목록:
   NET_LIQ   : 넷 유동성 = BS − RRP − TGA
-  SOFR_SPR  : SOFR − IORB 스프레드 (bps)
+  SOFR_SPR  : SOFR − IORB 스프레드 (%p)
   M2_YOY    : M2 전년비 증가율 (%)
 """
 
@@ -67,7 +67,7 @@ class DerivedCalculator:
 
     def _sofr_spread(self) -> pd.Series:
         """
-        SOFR − IORB 스프레드 (단위: bps = ×100)
+        SOFR − IORB 스프레드 (단위: %p)
         두 시리즈를 공통 날짜로 정렬 후 차이를 구합니다.
         """
         sofr = self._raw.get("SOFR", pd.Series(dtype=float))
@@ -77,7 +77,7 @@ class DerivedCalculator:
             return pd.Series(dtype=float, name="SOFR_SPR")
 
         df  = pd.DataFrame({"SOFR": sofr, "IORB": iorb}).dropna()
-        spr = (df["SOFR"] - df["IORB"]).rename("SOFR_SPR")  # 이미 bps 단위라 그대로 차감
+        spr = (df["SOFR"] - df["IORB"]).rename("SOFR_SPR")  # SOFR·IORB 둘 다 % → 차이는 %p
         return spr
 
     def _m2_yoy(self) -> pd.Series:

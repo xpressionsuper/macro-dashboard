@@ -26,7 +26,7 @@ TEN_Y_MIN        = 5.0    # %
 TERM_PREMIUM_MIN = 1.0    # %p
 INTEREST_GDP_MIN = 3.5    # %
 BILL_SHARE_MIN   = 22.0   # %
-SOFR_SPR_MIN     = 5.0    # bps
+SOFR_SPR_MIN     = 0.05   # %p (5bps)
 SRF_5D_MIN       = 10.0   # $B
 TEN_Y_JUMP_MIN   = 0.50   # %p, 1개월
 HY_OAS_MIN       = 400.0  # bps (강의 4.0%p)
@@ -140,7 +140,8 @@ def assess(raw: dict[str, pd.Series]) -> dict:
     usd_1m   = _pct_change(g("DXY"), 28)
     unrate   = _last(g("UNRATE"))
     cpi      = _last(g("CPI_ALL"))
-    iorb_90d = _change(g("IORB"), 90)
+    iorb_90d_raw = _change(g("IORB"), 90)
+    iorb_90d = iorb_90d_raw * 100 if iorb_90d_raw is not None else None  # %p → bp 표기용
     coupons  = _change(g("FED_COUPONS"), 91)
     bills    = _change(g("FED_BILLS"), 91)
     mbs      = _change(g("MBS"), 91)
@@ -155,7 +156,7 @@ def assess(raw: dict[str, pd.Series]) -> dict:
               _ge(_last(g("INTEREST_GDP")), INTEREST_GDP_MIN)),
         Check("1", f"국채 단기채 비중 ≥ {BILL_SHARE_MIN:.0f}%",     _last(g("DEBT_SHORT_SHARE")), "{:.1f}%",
               _ge(_last(g("DEBT_SHORT_SHARE")), BILL_SHARE_MIN)),
-        Check("2", f"SOFR−IORB ≥ +{SOFR_SPR_MIN:.0f}bp",           _last(g("SOFR_SPR")), "{:+.0f}bp",
+        Check("2", f"SOFR−IORB ≥ +{SOFR_SPR_MIN*100:.0f}bp",       (_last(g("SOFR_SPR")) * 100 if _last(g("SOFR_SPR")) is not None else None), "{:+.0f}bp",
               _ge(_last(g("SOFR_SPR")), SOFR_SPR_MIN)),
         Check("2", f"상설레포(SRF) 5일 평균 ≥ ${SRF_5D_MIN:.0f}B",   _mean_tail(g("SRF"), 5), "${:,.1f}B",
               _ge(_mean_tail(g("SRF"), 5), SRF_5D_MIN)),
@@ -388,9 +389,9 @@ if __name__ == "__main__":
     base = {
         "DGS10": pd.Series(4.0, idx_d), "TERM_PREMIUM": pd.Series(0.5, idx_d),
         "INTEREST_GDP": pd.Series(3.0, idx_w), "DEBT_SHORT_SHARE": pd.Series(20.0, idx_w),
-        "SOFR_SPR": pd.Series(-3.0, idx_d), "SRF": pd.Series(0.0, idx_d),
+        "SOFR_SPR": pd.Series(-0.03, idx_d), "SRF": pd.Series(0.0, idx_d),
         "HY_OAS": pd.Series(300.0, idx_d), "VIX": pd.Series(15.0, idx_d), "DXY": pd.Series(120.0, idx_d),
-        "UNRATE": pd.Series(4.0, idx_w), "CPI_ALL": pd.Series(2.5, idx_w), "IORB": pd.Series(390.0, idx_d),
+        "UNRATE": pd.Series(4.0, idx_w), "CPI_ALL": pd.Series(2.5, idx_w), "IORB": pd.Series(3.90, idx_d),
         "FED_BILLS": pd.Series(200.0, idx_w), "FED_COUPONS": pd.Series(3600.0, idx_w),
         "MBS": pd.Series(2000.0, idx_w), "BS": pd.Series(6700.0, idx_w),
     }
@@ -399,7 +400,7 @@ if __name__ == "__main__":
     assert A()["stage"] == 0
     assert A(DGS10=pd.Series(5.2, idx_d))["stage"] == 0
     assert A(DGS10=pd.Series(5.2, idx_d), INTEREST_GDP=pd.Series(3.9, idx_w))["stage"] == 1
-    assert A(SOFR_SPR=pd.Series(8.0, idx_d))["stage"] == 2
+    assert A(SOFR_SPR=pd.Series(0.08, idx_d))["stage"] == 2
     assert A(VIX=pd.Series(35.0, idx_d))["stage"] == 2
     assert A(HY_OAS=pd.Series(450.0, idx_d))["stage"] == 0                      # 수준만 높고 확대 아님
     assert A(HY_OAS=pd.Series(300.0, idx_d) + pd.Series(range(200), idx_d))["stage"] == 2
@@ -416,8 +417,8 @@ if __name__ == "__main__":
     down = pd.Series([120.0 - i * 0.05 for i in range(200)], idx_d)
     assert A(**qe, DGS10=up, DXY=down)["a_type"][0] == "항복 실패형"
     # 트랙 B
-    hike = pd.Series([365.0] * 150 + [390.0] * 50, idx_d)
-    cut = pd.Series([390.0] * 150 + [365.0] * 50, idx_d)
+    hike = pd.Series([3.65] * 150 + [3.90] * 50, idx_d)
+    cut = pd.Series([3.90] * 150 + [3.65] * 50, idx_d)
     assert A(CPI_ALL=pd.Series(3.7, idx_w), IORB=hike)["b_capitulated"] is False
     assert A(CPI_ALL=pd.Series(3.7, idx_w))["b_capitulated"] is True             # 물가 경보 + 동결
     assert A(CPI_ALL=pd.Series(2.5, idx_w))["b_capitulated"] is False
