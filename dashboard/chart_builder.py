@@ -331,6 +331,7 @@ class ChartBuilder:
                 row=row, col=1,
                 gridcolor=GRID_COLOR,
                 showgrid=True,
+                hoverformat="%Y-%m-%d",
             )
 
             # T10Y2Y: 0선 강조
@@ -388,7 +389,7 @@ class ChartBuilder:
                 fig.add_trace(go.Scatter(
                     x=series.index, y=series.values, name=label, mode="lines", yaxis="y3",
                     line=dict(color=color, width=1.2, dash=dash), opacity=0.75,
-                    hovertemplate=f"<b>{label}</b><br>%{{x|%Y-%m-%d}}<br>%{{y:.2f}}%<extra></extra>",
+                    hovertemplate=f"<b>{label}</b>: %{{y:.2f}}%<extra></extra>",
                 ))
                 fig.update_layout(yaxis3=dict(overlaying="y", side="right", visible=False, fixedrange=True))
                 continue
@@ -400,7 +401,7 @@ class ChartBuilder:
                     mode="lines",
                     line=dict(color=color, width=1.2, dash=dash),
                     opacity=0.75,
-                    hovertemplate=f"<b>{label}</b><br>%{{x|%Y-%m-%d}}<br>%{{y:,.0f}}<extra></extra>",
+                    hovertemplate=f"<b>{label}</b>: %{{y:,.0f}}<extra></extra>",
                 ),
                 row=row, col=1, secondary_y=True,
             )
