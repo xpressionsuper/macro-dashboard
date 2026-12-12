@@ -253,35 +253,40 @@ _JS_NAV = """
     );
   });
 
-  // 트레이스가 많은 차트(중앙은행 금 10개국 등)는 unified 호버 박스가 한 줄로 쌓여 세로로 짤림 → 매 호버마다 2열로 재배치
-  var reflowHover = function (gd) {
-    var ht = gd.querySelector('.hoverlayer g.hovertext'); if (!ht) return;
+  // 트레이스가 많은 차트(중앙은행 금 10개국 등)는 unified 호버 박스가 세로로 짤림 → 2열로 재배치.
+  // Plotly가 커서 이동할 때마다 hovertext를 재생성하므로 MutationObserver로 매번 재처리.
+  var reflow2col = function (ht) {
     var text = ht.querySelector('text.nums') || ht.querySelector('text'); if (!text) return;
-    var tspans = text.querySelectorAll('tspan'); if (tspans.length < 10) return;
-    var rows = Array.prototype.slice.call(tspans, 1); var n = rows.length;
-    var half = Math.ceil(n / 2);
+    if (text.dataset.cols === '2') return;
+    var tspans = text.querySelectorAll('tspan'); if (tspans.length < 8) return;
+    var rows = []; for (var k = 1; k < tspans.length; k++) rows.push(tspans[k]);
+    var half = Math.ceil(rows.length / 2);
     var baseX = parseFloat(rows[0].getAttribute('x') || '0');
     var leftW = 0;
     for (var i = 0; i < half; i++) { var w = rows[i].getComputedTextLength(); if (w > leftW) leftW = w; }
-    var gap = 14;
-    for (var j = half; j < n; j++) {
+    for (var j = half; j < rows.length; j++) {
       var srcBB = rows[j - half].getBBox();
-      rows[j].setAttribute('x', baseX + leftW + gap);
+      rows[j].setAttribute('x', baseX + leftW + 14);
       rows[j].removeAttribute('dy');
       rows[j].setAttribute('y', srcBB.y + srcBB.height);
     }
-    // 배경 path를 재구성 — 포인터 삼각형은 희생하고 2열을 다 덮는 사각형
     var bg = ht.querySelector('path.bg');
     if (bg) {
-      var bb = text.getBBox(); var pad = 6;
+      var bb = text.getBBox(), pad = 6;
       bg.setAttribute('d', 'M' + (bb.x - pad) + ',' + (bb.y - pad) +
                            'h' + (bb.width + pad * 2) + 'v' + (bb.height + pad * 2) +
                            'h' + (-(bb.width + pad * 2)) + 'z');
     }
+    text.dataset.cols = '2';
   };
-  document.querySelectorAll('.js-plotly-plot').forEach(function (gd) {
-    gd.on('plotly_hover', function () { requestAnimationFrame(function () { reflowHover(gd); }); });
-  });
+  var observeHover = function (gd) {
+    var layer = gd.querySelector('.hoverlayer');
+    if (!layer) { setTimeout(function () { observeHover(gd); }, 200); return; }
+    new MutationObserver(function () {
+      layer.querySelectorAll('g.hovertext').forEach(reflow2col);
+    }).observe(layer, { childList: true, subtree: true, characterData: true });
+  };
+  document.querySelectorAll('.js-plotly-plot').forEach(observeHover);
 
   // 휴대폰: 점선·값 표시를 손가락으로 누르고 있는 동안만 보여줌.
   // Plotly 기본은 누르는 동안 '드래그 중'(_dragging)이라 표시를 막고, 손을 떼면 탭으로 보고 표시를 띄우는데
