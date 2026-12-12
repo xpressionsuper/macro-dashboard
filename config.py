@@ -197,10 +197,10 @@ NET_LIQUIDITY: list[IndicatorMeta] = [
 # ══════════════════════════════════════════════════════════════════════
 FINANCIAL_MARKET: list[IndicatorMeta] = [
     IndicatorMeta(
-        key="FEDFUNDS", name_ko="연준 기준금리", name_en="Federal Funds Rate",
-        description="연준이 FOMC 회의에서 직접 결정하는 정책금리(실효 기준)입니다. SOFR·2년물 금리 등 시중 모든 단기금리의 출발점이자, '지금 통화정책이 얼마나 긴축적인지'를 보여주는 가장 기본적인 숫자입니다.",
-        direction="↑긴축", source="FRED: FEDFUNDS", category=4,
-        fred_id="FEDFUNDS", unit="%",
+        key="FEDFUNDS", name_ko="연준 기준금리", name_en="Federal Funds Target Rate (Upper)",
+        description="연준이 FOMC 회의에서 결정하는 정책금리 목표 범위의 상단입니다. 미디어가 '기준금리 4.25%'라고 인용하는 그 숫자로, 25bp 단위로만 조정되기 때문에 끝자리가 .00 또는 .25·.50·.75로 떨어집니다. SOFR·2년물 금리 등 시중 모든 단기금리의 출발점이자, '지금 통화정책이 얼마나 긴축적인지'를 보여주는 가장 기본적인 숫자입니다.",
+        direction="↑긴축", source="FRED: DFEDTARU", category=4,
+        fred_id="DFEDTARU", unit="%",
         when_up="연준이 물가를 잡거나 경기 과열을 억제하기 위해 금리를 인상할 때 오릅니다. 오르는 속도와 최종 수준(터미널 레이트)이 시장 전체의 할인율·자산가격에 영향을 줍니다.",
         when_down="연준이 경기 둔화·침체 우려에 대응해 금리를 인하할 때 내려갑니다. 인하 시작 시점과 속도가 통상 주식시장의 가장 큰 변곡점 중 하나입니다.",
     ),
