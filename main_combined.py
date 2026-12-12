@@ -300,16 +300,16 @@ class CombinedDashboard:
 
     @staticmethod
     def _fetch_sov_fiscal() -> dict[str, pd.Series]:
-        """IMF WEO 주요국 정부부채/GDP·이자비용/GDP 상위 10개국씩. 이름은 매 실행 갱신."""
+        """OECD EO 주요국 정부부채/GDP·이자비용/GDP 상위 10개국씩. 이름은 매 실행 갱신."""
         try:
             raw, names = sov_fiscal.load(n=inv_cfg.SOV_TOP_N)
             for meta in inv_cfg.SOV_FISCAL:
                 meta.name_ko = names.get(meta.key, meta.name_ko)
             for key, s in raw.items():
-                print(f"  ✅  {key:<20} {names[key]:<12} [IMF WEO]  {len(s)} pts")
+                print(f"  ✅  {key:<20} {names[key]:<12} [OECD EO]  {len(s)} pts")
             return raw
         except Exception as exc:
-            print(f"  ❌  {'주요국 재정 건전성':<30} [IMF WEO]  최종 실패 → {exc}")
+            print(f"  ❌  {'주요국 재정 건전성':<30} [OECD EO]  최종 실패 → {exc}")
             return {m.key: pd.Series(dtype=float, name=m.key) for m in inv_cfg.SOV_FISCAL}
 
     @staticmethod

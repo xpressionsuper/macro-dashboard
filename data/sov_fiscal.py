@@ -1,72 +1,109 @@
 """
-data/sov_fiscal.py ─ IMF WEO 주요국 정부부채/GDP · 이자비용/GDP 상위 N개국 시계열
+data/sov_fiscal.py ─ OECD Economic Outlook 주요국 정부부채/GDP · 이자비용/GDP (분기)
 =====================================================================
-IMF World Economic Outlook(WEO)에서 각국 연간 재정 지표를 SDMX API로 받아,
-GDP 상위 ~30개국 중에서 '총부채/GDP'와 '이자비용/GDP'가 큰 순으로 각각 N개국을
-뽑아 시계열로 돌려줍니다. 이자비용 = 기초재정수지 - 전체재정수지 (항등식).
+OECD EO(DSD_EO@DF_EO)의 분기별 지표를 SDMX API로 받습니다.
+  · GGFLQ     : 일반정부 총부채 (% of GDP, 분기)
+  · GGINTP    : 정부 이자지급 (XDC, 분기 nominal)
+  · GDP       : 명목 GDP (XDC, 분기)
+  → 이자/GDP = GGINTP / GDP × 100
+전망치는 당해 연도 말까지만 남기고 그 이후 분기는 뺍니다.
+OECD EO 커버리지: OECD 38개국 + G20 대부분 (브라질·중국·인도·인도네시아·러시아·남아공·아르헨티나 포함).
 """
 
 from __future__ import annotations
 from datetime import datetime
+import time
+import xml.etree.ElementTree as ET
 
 import pandas as pd
+import requests
 
 import config_investment as inv_cfg
-from data.imf_gold import _get_sdmx, BASE_URL, is_country
 
-DEBT_URL = BASE_URL + "/IMF.RES,WEO,latest/.GGXWDG_NGDP.A"
-PRIM_URL = BASE_URL + "/IMF.RES,WEO,latest/.GGXONLB_NGDP.A"
-OVER_URL = BASE_URL + "/IMF.RES,WEO,latest/.GGXCNL_NGDP.A"
-GDP_URL  = BASE_URL + "/IMF.RES,WEO,latest/.NGDPD.A"
+OECD_BASE = "https://sdmx.oecd.org/public/rest/data/OECD.ECO.MAD,DSD_EO@DF_EO,"
+# ISO3 코드 → 한글. 누락분은 CB_GOLD_NAMES로 보완
+_OECD_EXTRA_NAMES = {"EA20": "유로지역"}
 
 
-def _fetch_annual(url: str) -> dict[str, pd.Series]:
+def _get(measures: str, start: str = "2000-Q1") -> ET.Element:
+    """OECD SDMX 호출 — 모든 국가 wildcard, 분기 주기."""
+    url = f"{OECD_BASE}/.{measures}.Q"
+    for attempt in range(3):
+        try:
+            resp = requests.get(
+                url, timeout=120, params={"startPeriod": start},
+                headers={"Accept": "application/vnd.sdmx.structurespecificdata+xml;version=2.1"},
+            )
+            resp.raise_for_status()
+            return ET.fromstring(resp.content)
+        except Exception:
+            if attempt == 2:
+                raise
+            time.sleep(15 * (attempt + 1))
+
+
+def _parse(root: ET.Element) -> dict[str, pd.Series]:
+    """Series 요소에서 REF_AREA(국가 ISO3) → 분기 시계열."""
     out = {}
-    for s in _get_sdmx(url, {"startPeriod": "1995"}).iter("Series"):
-        obs = [(o.get("TIME_PERIOD"), o.get("OBS_VALUE")) for o in s.iter("Obs") if o.get("OBS_VALUE")]
-        if not obs:
+    for s in root.iter():
+        if not s.tag.endswith("Series"):
             continue
-        idx = pd.to_datetime([f"{p}-01-01" for p, _ in obs])
-        out[s.get("COUNTRY")] = pd.Series([float(v) for _, v in obs], index=idx).sort_index()
+        country = s.get("REF_AREA")
+        if not country:
+            continue
+        obs = []
+        for o in s:
+            if not o.tag.endswith("Obs"):
+                continue
+            t, v = o.get("TIME_PERIOD"), o.get("OBS_VALUE")
+            if t and v is not None:
+                obs.append((t, float(v)))
+        if obs:
+            # "2026-Q3" → 분기말 날짜(Q3 → 9월 말)
+            idx = pd.PeriodIndex([t.replace("-", "") for t, _ in obs], freq="Q").to_timestamp(how="end").normalize()
+            out[country] = pd.Series([v for _, v in obs], index=idx).sort_index()
     return out
 
 
-def load(n: int = 10, universe: int = 30) -> tuple[dict[str, pd.Series], dict[str, str]]:
-    """(지표 키 → 시계열, 지표 키 → 그 자리에 뽑힌 나라 이름). 과거~최근 실적치만, 전망치는 버림."""
-    # 당해 연도까지(IMF 추정치 포함)만 남기고 그 이후 전망치는 뺌
-    cutoff = pd.Timestamp(f"{datetime.now().year + 1}-01-01")
+def load(n: int = 10) -> tuple[dict[str, pd.Series], dict[str, str]]:
+    """(지표 키 → 시계열, 지표 키 → 그 자리에 뽑힌 나라 이름). 전망치는 당해 연도까지만."""
+    cutoff = pd.Timestamp(f"{datetime.now().year}-12-31")
 
-    debt = _fetch_annual(DEBT_URL)
-    prim = _fetch_annual(PRIM_URL)
-    over = _fetch_annual(OVER_URL)
-    gdp  = _fetch_annual(GDP_URL)
-
-    latest_gdp = {c: s.iloc[-1] for c, s in gdp.items() if is_country(c) and not s.empty}
-    major = sorted(latest_gdp, key=latest_gdp.get, reverse=True)[:universe]
+    debt_pct = _parse(_get("GGFLQ"))
+    intp_xdc = _parse(_get("GGINTP"))
+    gdp_xdc  = _parse(_get("GDP"))
 
     def _trim(s: pd.Series) -> pd.Series:
-        return s[s.index < cutoff]
+        return s[s.index <= cutoff]
 
-    debt_items = [(c, _trim(debt[c])) for c in major if c in debt]
+    # 부채: 이미 %GDP
+    debt_items = [(c, _trim(s)) for c, s in debt_pct.items() if not s.empty]
     debt_items = [(c, s) for c, s in debt_items if not s.empty]
     debt_rank = sorted(debt_items, key=lambda cs: cs[1].iloc[-1], reverse=True)[:n]
 
+    # 이자/GDP = GGINTP / GDP * 100 (연율 분기 명목, 두 지표가 같은 통화단위 XDC)
     int_items = []
-    for c in major:
-        if c in prim and c in over:
-            df = pd.concat([prim[c], over[c]], axis=1, keys=["P", "O"]).dropna()
-            s = _trim(df["P"] - df["O"])
-            if not s.empty:
-                int_items.append((c, s))
+    for c in gdp_xdc:
+        if c not in intp_xdc:
+            continue
+        df = pd.concat([intp_xdc[c], gdp_xdc[c]], axis=1, keys=["I", "G"]).dropna()
+        s = _trim(df["I"] / df["G"] * 100)
+        if not s.empty:
+            int_items.append((c, s))
     int_rank = sorted(int_items, key=lambda cs: cs[1].iloc[-1], reverse=True)[:n]
+
+    def _name(code: str) -> str:
+        return (inv_cfg.CB_GOLD_NAMES.get(code)
+                or _OECD_EXTRA_NAMES.get(code)
+                or code)
 
     raw, names = {}, {}
     for rank, (code, s) in enumerate(debt_rank, start=1):
         key = f"SOV_DEBT_{rank}"
         raw[key] = s.rename(key)
-        names[key] = inv_cfg.CB_GOLD_NAMES.get(code, code)
+        names[key] = _name(code)
     for rank, (code, s) in enumerate(int_rank, start=1):
         key = f"SOV_INT_{rank}"
         raw[key] = s.rename(key)
-        names[key] = inv_cfg.CB_GOLD_NAMES.get(code, code)
+        names[key] = _name(code)
     return raw, names
