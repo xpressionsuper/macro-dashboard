@@ -199,6 +199,32 @@ CB_GOLD: list[IndicatorMeta] = (
 )
 
 
+# ══════════════════════════════════════════════════════════════════════
+#  ⑤ 금 바닥·전환 신호
+#  투기 손바뀜, ETF 자금, 분리의 날 — 금 단기 바닥 확인용
+# ══════════════════════════════════════════════════════════════════════
+GOLD_SIGNALS: list[IndicatorMeta] = [
+    IndicatorMeta(
+        key="CFTC_GOLD_NET", name_ko="CFTC 금 투기 순매수 (Managed Money)",
+        name_en="CFTC Gold Managed Money Net Position",
+        description="시카고상품거래소(COMEX) 금 선물에서 헤지펀드·CTA 등 '투기자(Managed Money)' 그룹의 매수 포지션에서 매도 포지션을 뺀 순매수 계약 수입니다. CFTC가 매주 화요일 기준으로 금요일 저녁에 공개합니다. 투기 순매수가 바닥까지 줄었다가 다시 늘기 시작하면 약손에서 강손으로 손바뀜이 끝났다는 신호로 해석됩니다.",
+        direction="↑투기 매수세 복귀", source="CFTC Disaggregated COT (publicreporting.cftc.gov)", category=5,
+        fred_id=None, unit="계약",
+        when_up="헤지펀드가 금에 대한 상승 베팅을 늘릴 때 상승합니다. 조정 뒤 저점에서 반등은 손바뀜 완료 신호로 쓰입니다.",
+        when_down="투기자가 롱을 청산하거나 숏을 늘릴 때 하락합니다. 극단적 저점은 과매도·바닥권 신호로 자주 인용됩니다.",
+    ),
+    IndicatorMeta(
+        key="GOLD_SEPARATION", name_ko="분리의 날 빈도 (금 vs 나스닥)",
+        name_en="Gold-Nasdaq Separation Days (30d)",
+        description="지난 30거래일 중, 나스닥이 하락한 날 금이 버틴(상승하거나 보합) 일수입니다. 금이 위험자산과 함께 움직이는 평시에는 이 값이 낮지만, 금이 안전자산으로 다시 작동하기 시작하면 '분리의 날'이 늘어 10일 이상으로 올라옵니다. 포트폴리오 헤지로서 금의 기능이 복원됐는지 확인하는 단순한 질적 지표입니다.",
+        direction="↑금 안전자산 역할 복원", source="파생 계산 (^IXIC vs 금 선물)", category=5,
+        fred_id=None, unit="일",
+        when_up="주식 조정기에 금이 올라 둘이 반대 방향으로 움직이는 날이 늘 때 올라갑니다. 10일 이상은 금이 명확히 안전자산 역할을 한다는 신호입니다.",
+        when_down="주식·금이 함께 움직이는 리스크온 국면에서 낮게 유지됩니다.",
+    ),
+]
+
+
 CATEGORY_META: dict[int, tuple[str, str, list[IndicatorMeta]]] = {
     1: (
         "① 밸류에이션 지표",
@@ -220,6 +246,11 @@ CATEGORY_META: dict[int, tuple[str, str, list[IndicatorMeta]]] = {
         "각국 중앙은행이 IMF에 신고한 금 보유량 기준 2010년 이후 순매입 상위 10개국의 누적 순매입과 GDP 상위 10개국의 보유량 (톤, 월간 · 순위는 매 실행마다 갱신)",
         CB_GOLD,
     ),
+    5: (
+        "⑤ 금 바닥·전환 신호",
+        "CFTC 투기 손바뀜, 금-나스닥 분리의 날 — 금 단기 바닥·전환 확인용",
+        GOLD_SIGNALS,
+    ),
 }
 
-ALL_INDICATORS: list[IndicatorMeta] = VALUATION + SENTIMENT + GOV_DEBT + CB_GOLD
+ALL_INDICATORS: list[IndicatorMeta] = VALUATION + SENTIMENT + GOV_DEBT + CB_GOLD + GOLD_SIGNALS

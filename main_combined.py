@@ -96,7 +96,7 @@ class CombinedDashboard:
         print(f"       수집 완료: {len(inf_raw)}개 시리즈\n")
 
         print("[4/8]  투자·한국 데이터 수집")
-        inv_raw = self._collect_investment_data(liq_raw.get("SPX"))
+        inv_raw = self._collect_investment_data(liq_raw.get("SPX"), liq_raw.get("GOLD"))
         kr_raw  = self._load_korea_data() if KR_ENABLED else {}
         print(f"       수집 완료: {len(inv_raw) + len(kr_raw)}개 시리즈\n")
 
@@ -238,7 +238,7 @@ class CombinedDashboard:
 
     # ── 투자(밸류에이션·심리) 파이프라인 ─────────────────────────────
 
-    def _collect_investment_data(self, spx: pd.Series = None) -> dict:
+    def _collect_investment_data(self, spx: pd.Series = None, gold: pd.Series = None) -> dict:
         """버핏 지표(시가총액/GDP, 공식·실시간 추정), CAPE, SKEW, 마진부채를 수집·계산합니다."""
         fred_client = FredClient(liq_cfg.FRED_API_KEY)
         equity_mv = fred_client.fetch_series(
@@ -291,6 +291,9 @@ class CombinedDashboard:
             raw["DEBT_SHORT_SHARE"] = pd.Series(dtype=float, name="DEBT_SHORT_SHARE")
 
         raw.update(self._fetch_imf_gold())
+
+        raw["CFTC_GOLD_NET"] = self._fetch_cftc_gold_net()
+        raw["GOLD_SEPARATION"] = self._compute_gold_separation(gold)
         return raw
 
     @staticmethod
@@ -648,6 +651,56 @@ class CombinedDashboard:
                 index=pd.to_datetime(df["Year-Month"], format="%Y-%m"),
                 name=sid,
             ).sort_index().dropna()
+            print(f"  ✅  {label:<36} [{sid}]  {len(s)} pts")
+            return s
+        except Exception as exc:
+            print(f"  ❌  {label:<36} [{sid}]  최종 실패 → {exc}")
+            return pd.Series(dtype=float, name=sid)
+
+    @staticmethod
+    def _fetch_cftc_gold_net() -> pd.Series:
+        """CFTC Disaggregated COT에서 COMEX 금 선물 Managed Money 순매수 계약수(주간)."""
+        label, sid = "CFTC 금 투기 순매수", "CFTC_GOLD_NET"
+        try:
+            # Socrata: 분리된 Futures Only disaggregated — gold COMEX
+            rows = requests.get(
+                "https://publicreporting.cftc.gov/resource/72hh-3qpy.json",
+                params={
+                    "$select": "report_date_as_yyyy_mm_dd,m_money_positions_long_all,m_money_positions_short_all",
+                    "$where": "contract_market_name='GOLD' AND market_and_exchange_names like '%COMMODITY EXCHANGE%'",
+                    "$order": "report_date_as_yyyy_mm_dd",
+                    "$limit": "5000",
+                },
+                timeout=30,
+            ).json()
+            df = pd.DataFrame(rows)
+            net = (pd.to_numeric(df["m_money_positions_long_all"])
+                   - pd.to_numeric(df["m_money_positions_short_all"]))
+            s = pd.Series(
+                net.values,
+                index=pd.to_datetime(df["report_date_as_yyyy_mm_dd"]),
+                name=sid,
+            ).sort_index().dropna()
+            print(f"  ✅  {label:<36} [{sid}]  {len(s)} pts")
+            return s
+        except Exception as exc:
+            print(f"  ❌  {label:<36} [{sid}]  최종 실패 → {exc}")
+            return pd.Series(dtype=float, name=sid)
+
+    @staticmethod
+    def _compute_gold_separation(gold: pd.Series) -> pd.Series:
+        """지난 30거래일 중 '나스닥 하락 & 금 비하락' 일수 (금의 안전자산 작동 빈도)."""
+        label, sid = "분리의 날 (금 vs 나스닥)", "GOLD_SEPARATION"
+        try:
+            if gold is None or gold.empty:
+                raise ValueError("GOLD 시리즈 없음")
+            ndx = _YahooFetcher._fetch_yahoo_series("^IXIC", label="나스닥 종합 (분리의 날용)")
+            if ndx.empty:
+                raise ValueError("나스닥 조회 실패")
+            df = pd.concat([ndx.pct_change().rename("ndx"),
+                            gold.pct_change().rename("gold")], axis=1).dropna()
+            sep = ((df["ndx"] < 0) & (df["gold"] >= 0)).astype(int)
+            s = sep.rolling(30).sum().dropna().rename(sid)
             print(f"  ✅  {label:<36} [{sid}]  {len(s)} pts")
             return s
         except Exception as exc:
