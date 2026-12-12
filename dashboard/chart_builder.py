@@ -312,11 +312,7 @@ class ChartBuilder:
                     mode="lines",
                     line=dict(color=color, width=2, dash=dash),
                     fill="none",
-                    hovertemplate=(
-                        f"<b>{r.name_ko}</b><br>"
-                        f"%{{x|{'%Y년 %m월' if r.key.startswith(('KR_BOP_', 'CB_GOLD_')) else '%Y-%m-%d'}}}<br>"
-                        f"%{{y:.2f}} {unit}<extra></extra>"
-                    ),
+                    hovertemplate=f"<b>{r.name_ko}</b>: %{{y:.2f}} {unit}<extra></extra>",
                 ),
                 row=row, col=1,
             )
