@@ -139,6 +139,7 @@ BENCHMARKS_BY_KEY: dict[str, tuple[str, ...]] = {
     "BUFFETT": _NONE, "CAPE": _NONE, "SKEW": _NONE, "MARGIN_DEBT": ("SPX",),
     "DEBT_TOTAL": _NONE, "DEBT_SHORT": _NONE, "INTEREST_GDP": _NONE,
     "DEBT_SHORT_SHARE": ("DGS10",),
+    "CFTC_GOLD_NET": ("GOLD",), "GOLD_SEPARATION": ("SPX", "GOLD"),
 }
 # 단독으로 그리지 않을 (합친 차트에 종속될) 지표
 SKIP_SOLO: set[str] = set().union(*COMBINED_CHARTS.values())
