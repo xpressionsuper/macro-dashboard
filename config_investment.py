@@ -231,19 +231,21 @@ GOLD_SIGNALS: list[IndicatorMeta] = [
 # ══════════════════════════════════════════════════════════════════════
 SOV_TOP_N = 10
 
-_SOV_DEBT_DESC = ("OECD 경제전망(Economic Outlook)의 일반정부 총부채(GGFLQ, %GDP, 분기)입니다. OECD 회원국·G20 중 "
-                  "부채비율이 높은 상위 10개국을 매 실행마다 새로 뽑습니다. 당해 연도 전망치까지 포함합니다. "
-                  "일본·이탈리아·미국처럼 100%를 크게 웃도는 나라들은 금리 변동에 재정이 더 취약합니다.")
-_SOV_INT_DESC = ("OECD EO의 정부 이자지급(GGINTP)을 명목 GDP로 나눠 계산한 이자비용(%GDP, 분기)입니다. "
-                 "부채 잔액뿐 아니라 '실제 재정을 얼마나 압박하는지'를 보여주는 체감 지표이며, 이자비용 비율이 "
-                 "높은 상위 10개국을 뽑습니다. 금리 상승기엔 부채가 그대로여도 이 비율이 빠르게 오릅니다.")
+_SOV_DEBT_DESC = ("일반정부 총부채/GDP입니다. 분기 데이터가 있는 나라는 OECD Economic Outlook(GGFLQ, 분기)을, "
+                  "없는 나라는 IMF WEO(GGXWDG_NGDP, 연간)로 보완해 GDP 상위국 중 부채비율이 높은 상위 10개국을 "
+                  "매 실행마다 새로 뽑습니다. 당해 연도 전망치까지 포함합니다. 일본·이탈리아·미국처럼 100%를 크게 "
+                  "웃도는 나라들은 금리 변동에 재정이 더 취약합니다.")
+_SOV_INT_DESC = ("정부 이자비용/GDP입니다. OECD EO(GGINTP/GDP, 분기)가 있는 나라는 분기치로, 없는 나라는 "
+                 "IMF WEO 항등식(GGXONLB−GGXCNL, 연간)으로 보완합니다. 부채 잔액뿐 아니라 '실제 재정을 얼마나 "
+                 "압박하는지'를 보여주는 체감 지표이며, 이자비용 비율이 높은 상위 10개국을 뽑습니다. 금리 상승기엔 "
+                 "부채가 그대로여도 이 비율이 빠르게 오릅니다.")
 
 def _sov(prefix: str, desc: str, what: str, rank: int) -> IndicatorMeta:
     first = rank == 1
     return IndicatorMeta(
         key=f"{prefix}{rank}", name_ko=f"{rank}위", name_en=f"Sovereign Fiscal — {what} #{rank}",
         description=desc if first else "", direction="↑재정 부담 심각",
-        source="OECD Economic Outlook (SDMX)", category=6,
+        source="OECD EO (분기) + IMF WEO (연간 보완)", category=6,
         unit="%GDP", chg_as_point=True,
         when_up="부채 잔액이 커지거나, 금리 상승으로 이자비용 비율이 오를 때 상승합니다.",
         when_down="GDP 성장이 부채 증가를 앞지르거나, 금리가 낮아져 이자부담이 줄 때 하락합니다.",
@@ -283,7 +285,7 @@ CATEGORY_META: dict[int, tuple[str, str, list[IndicatorMeta]]] = {
     ),
     6: (
         "⑥ 주요국 재정 건전성",
-        "OECD 회원국·G20 중 정부 총부채/GDP·이자비용/GDP가 심각한 상위 10개국 (OECD EO, 분기 · 순위는 매 실행마다 갱신)",
+        "GDP 상위국 중 정부 총부채/GDP·이자비용/GDP가 심각한 상위 10개국 (OECD EO 분기 우선, IMF WEO 연간 보완 · 순위는 매 실행마다 갱신)",
         SOV_FISCAL,
     ),
 }
