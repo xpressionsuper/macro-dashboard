@@ -253,6 +253,36 @@ _JS_NAV = """
     );
   });
 
+  // 트레이스가 많은 차트(중앙은행 금 10개국 등)는 unified 호버 박스가 한 줄로 쌓여 세로로 짤림 → 매 호버마다 2열로 재배치
+  var reflowHover = function (gd) {
+    var ht = gd.querySelector('.hoverlayer g.hovertext'); if (!ht) return;
+    var text = ht.querySelector('text.nums') || ht.querySelector('text'); if (!text) return;
+    var tspans = text.querySelectorAll('tspan'); if (tspans.length < 10) return;
+    var rows = Array.prototype.slice.call(tspans, 1); var n = rows.length;
+    var half = Math.ceil(n / 2);
+    var baseX = parseFloat(rows[0].getAttribute('x') || '0');
+    var leftW = 0;
+    for (var i = 0; i < half; i++) { var w = rows[i].getComputedTextLength(); if (w > leftW) leftW = w; }
+    var gap = 14;
+    for (var j = half; j < n; j++) {
+      var srcBB = rows[j - half].getBBox();
+      rows[j].setAttribute('x', baseX + leftW + gap);
+      rows[j].removeAttribute('dy');
+      rows[j].setAttribute('y', srcBB.y + srcBB.height);
+    }
+    // 배경 path를 재구성 — 포인터 삼각형은 희생하고 2열을 다 덮는 사각형
+    var bg = ht.querySelector('path.bg');
+    if (bg) {
+      var bb = text.getBBox(); var pad = 6;
+      bg.setAttribute('d', 'M' + (bb.x - pad) + ',' + (bb.y - pad) +
+                           'h' + (bb.width + pad * 2) + 'v' + (bb.height + pad * 2) +
+                           'h' + (-(bb.width + pad * 2)) + 'z');
+    }
+  };
+  document.querySelectorAll('.js-plotly-plot').forEach(function (gd) {
+    gd.on('plotly_hover', function () { requestAnimationFrame(function () { reflowHover(gd); }); });
+  });
+
   // 휴대폰: 점선·값 표시를 손가락으로 누르고 있는 동안만 보여줌.
   // Plotly 기본은 누르는 동안 '드래그 중'(_dragging)이라 표시를 막고, 손을 떼면 탭으로 보고 표시를 띄우는데
   // 마우스아웃이 없어 계속 남음. 그래서 누르는 순간 '드래그 중'을 꺼서(dragmode:false라 드래그 기능은 원래 없음)
