@@ -1,5 +1,6 @@
 """
-data/global_m2.py ─ 주요국 M2 통화량 (달러 환산) — 각국 중앙은행 원본에서 받음
+data/global_m2.py ─ 주요국 M2 통화량 — 각국 중앙은행 원본에서 받음
+나라별 비교는 현지 통화 그대로 2020.1=100 지수·전년비, 합계만 달러로 환산.
 =====================================================================
 FRED의 미국 외 M2(OECD 경유)는 2017~2023년에 갱신이 끊겼고 IMF는 1년 넘게 늦어서,
 각국 중앙은행 공개 API에서 직접 받고 FRED 일별 환율의 월평균으로 십억 달러($B)로 바꿉니다.
@@ -84,8 +85,17 @@ def yoy(s: pd.Series) -> pd.Series:
     return (s / s.shift(freq=pd.DateOffset(years=1)) - 1).dropna() * 100
 
 
+BASE = pd.Timestamp("2020-01-01")   # 나라별 비교 지수의 기준월(=100), 코로나 직전
+
+
+def rebase(s: pd.Series) -> pd.Series:
+    """BASE 달 값을 100으로 맞춘 지수. 기준월 값이 없으면 빈 시리즈."""
+    return s / s[BASE] * 100 if BASE in s.index else pd.Series(dtype=float)
+
+
 def load(fred: FredClient, us_m2: pd.Series) -> dict[str, pd.Series]:
-    """GM2_<나라>(십억 달러), GM2Y_<나라>(현지 통화 기준 전년비 %)와 GM2_TOTAL(5개국이 모두 있는 달의 합). 실패한 나라는 빈 시리즈."""
+    """GM2_<나라>(현지 통화, 2020.1=100 지수), GM2Y_<나라>(현지 통화 전년비 %),
+    GM2_TOTAL(5개국을 달러로 바꿔 더한 $B, 다 있는 달만). 실패한 나라는 빈 시리즈."""
     start = fred._start
     fx = {"EZ": fred.fetch_series("DEXUSEU", label="달러/유로 환율"),
           "JP": fred.fetch_series("DEXJPUS", label="엔/달러 환율"),
@@ -98,15 +108,13 @@ def load(fred: FredClient, us_m2: pd.Series) -> dict[str, pd.Series]:
         except Exception as exc:
             print(f"  ❌  {'M2 ' + c:<36} 최종 실패 → {exc}")
             local[c] = pd.Series(dtype=float)
-    usd = to_usd({c: s for c, s in local.items() if not s.empty}, fx)
-    out = {f"GM2_{c}": usd.get(c, pd.Series(dtype=float)).rename(f"GM2_{c}") for c in COUNTRIES}
-    # 증가율은 현지 통화 기준 — 달러 기준이면 환율 변동이 통화량 증가처럼 보임
-    out.update({f"GM2Y_{c}": yoy(local[c]).reindex(out[f"GM2_{c}"].index).dropna().rename(f"GM2Y_{c}")
-                for c in COUNTRIES if not local[c].empty})
+    out = {}
     for c in COUNTRIES:
-        print(f"  {'✅' if len(out[f'GM2_{c}']) else '❌'}  {'M2 달러 환산 ' + c:<36} {len(out[f'GM2_{c}'])} pts")
-    parts = [out[f"GM2_{c}"] for c in COUNTRIES]
+        out[f"GM2_{c}"] = rebase(local[c]).rename(f"GM2_{c}")
+        out[f"GM2Y_{c}"] = yoy(local[c]).rename(f"GM2Y_{c}")
+        print(f"  {'✅' if len(out[f'GM2_{c}']) else '❌'}  {'M2 ' + c:<36} {len(out[f'GM2_{c}'])} pts")
+    usd = to_usd({c: s for c, s in local.items() if not s.empty}, fx)
     # 한 나라라도 빠지면 합계가 뚝 떨어진 것처럼 보이므로 다 있을 때만
-    out["GM2_TOTAL"] = (pd.concat(parts, axis=1).dropna().sum(axis=1) if all(len(p) for p in parts)
-                        else pd.Series(dtype=float)).rename("GM2_TOTAL")
+    out["GM2_TOTAL"] = (pd.concat([usd[c] for c in COUNTRIES], axis=1).dropna().sum(axis=1)
+                        if all(c in usd for c in COUNTRIES) else pd.Series(dtype=float)).rename("GM2_TOTAL")
     return out

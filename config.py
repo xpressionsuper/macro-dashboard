@@ -198,23 +198,19 @@ NET_LIQUIDITY: list[IndicatorMeta] = [
     ),
     *[
         IndicatorMeta(
-            key=f"GM2_{code}", name_ko=f"{name} M2 (달러)", name_en=f"{name_en} M2 (USD)",
-            description=desc, direction="↑유동성 증가", source=src, category=3,
-            fred_id=None, unit="$B", compare_yoy=True,
-            when_up="그 나라 은행 신용·통화 공급이 늘거나, 그 나라 통화가 달러 대비 강해질 때 증가합니다.",
-            when_down="그 나라 통화 공급이 줄거나, 그 나라 통화가 달러 대비 약해질 때 감소합니다.",
+            key=f"GM2_{code}", name_ko=f"{name} M2 (2020.1=100)", name_en=f"{name_en} M2 (Jan 2020=100)",
+            description=f"{name} {agg}를 {cur} 그대로 두고 2020년 1월 값을 100으로 맞춘 지수입니다. 나라마다 규모·통화가 달라도 코로나 직전 대비 통화량이 몇 % 불었는지 한 차트에서 비교할 수 있고, 환율 변동은 섞이지 않습니다. 예: 130이면 2020년 1월보다 30% 많음.",
+            direction="↑유동성 증가", source=src, category=3,
+            fred_id=None, unit="", compare_yoy=True,
+            when_up="그 나라 은행 대출·정부 지출·중앙은행 완화로 통화 공급이 늘어날 때 상승합니다.",
+            when_down="긴축이나 대출 위축으로 통화량이 실제로 줄어들 때 하락합니다.",
         )
-        for code, name, name_en, src, desc in [
-            ("US", "미국", "US", "FRED: M2SL",
-             "미국 M2입니다(위 'M2 통화량'과 같은 값). 다른 나라와 같은 차트에서 비교하려고 함께 그립니다."),
-            ("EZ", "유로존", "Euro Area", "ECB: BSI M2 × FRED DEXUSEU",
-             "유로존 M2를 매달 평균 달러/유로 환율로 달러로 바꾼 값입니다. 유로 강세면 통화량이 그대로여도 늘어납니다."),
-            ("JP", "일본", "Japan", "BOJ: M2 평잔 ÷ FRED DEXJPUS",
-             "일본 M2(평잔)를 매달 평균 엔/달러 환율로 달러로 바꾼 값입니다. 엔화 가치 변동이 커서 달러 환산값은 엔화 기준 추세와 크게 다를 수 있습니다."),
-            ("UK", "영국", "UK", "BoE: M4 LPMAUYN × FRED DEXUSUK",
-             "영국은 M2 대신 M4를 대표 광의통화로 씁니다. 매달 평균 달러/파운드 환율로 달러로 바꾼 값입니다."),
-            ("KR", "한국", "Korea", "한국은행 ECOS 161Y005 ÷ FRED DEXKOUS",
-             "한국 M2(평잔, 계절조정)를 매달 평균 원/달러 환율로 달러로 바꾼 값입니다. 원화 약세면 원화 통화량이 늘어도 달러 환산값은 줄 수 있습니다."),
+        for code, name, name_en, agg, cur, src in [
+            ("US", "미국", "US", "M2", "달러", "FRED: M2SL"),
+            ("EZ", "유로존", "Euro Area", "M2", "유로", "ECB: BSI M2"),
+            ("JP", "일본", "Japan", "M2(평잔)", "엔화", "BOJ: M2 평잔"),
+            ("UK", "영국", "UK", "M4(영국 대표 광의통화)", "파운드", "BoE: M4 LPMAUYN"),
+            ("KR", "한국", "Korea", "M2(평잔, 계절조정)", "원화", "한국은행 ECOS 161Y005"),
         ]
     ],
     *[

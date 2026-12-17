@@ -46,7 +46,7 @@ COMBINED_CHARTS: dict[str, list[str]] = {
     # 물가: 헤드라인 vs 근원
     "CPI_ALL":  ["CPI_CORE", "STICKY"],
     "PCE_ALL":  ["PCE_CORE"],
-    # 유동성 ③ 주요국 M2 (달러 환산) 비교
+    # 유동성 ③ 주요국 M2 (2020.1=100 지수) 비교
     "GM2_US":   ["GM2_EZ", "GM2_JP", "GM2_UK", "GM2_KR"],
     "GM2Y_US":  ["GM2Y_EZ", "GM2Y_JP", "GM2Y_UK", "GM2Y_KR"],
     # 투자 ① 버핏 지표: 공식(분기) + 실시간 추정(일간)
@@ -78,7 +78,7 @@ SLOT_TITLES: dict[str, str] = {
     "HY_OAS":         "크레딧 스프레드 (HY · BBB · IG)",
     "CPI_ALL":        "소비자물가 (헤드라인 · 근원 · 끈적한 물가, YoY)",
     "PCE_ALL":        "PCE 물가 (헤드라인 · 근원, YoY)",
-    "GM2_US":         "주요국 M2 (달러 환산, 영국은 M4)",
+    "GM2_US":         "주요국 M2 (2020.1=100, 현지 통화)",
     "GM2Y_US":        "주요국 M2 전년비 증가율 (현지 통화 기준, 영국은 M4)",
     "BUFFETT":        "버핏 지표 (공식 분기 · 실시간 추정)",
     "INTEREST_GDP":   "연방정부 이자비용/GDP (공식 분기 · 월간 추정)",
