@@ -49,7 +49,7 @@ import config_korea as kr_cfg
 from data.fred_client      import FredClient
 from data.treasury_client  import TreasuryClient
 from data.derived          import DerivedCalculator
-from data                  import molit_client, imf_gold, sov_fiscal
+from data                  import molit_client, imf_gold, sov_fiscal, global_m2
 from indicators.fed_supply       import FedSupplyGroup
 from indicators.treasury_channel import TreasuryChannelGroup
 from indicators.net_liquidity    import NetLiquidityGroup
@@ -196,6 +196,8 @@ class CombinedDashboard:
         raw["DXY"]    = fred_client.fetch_series("DTWEXBGS", label="달러 지수 (항복 판정용)")
         raw["UNRATE"] = fred_client.fetch_series("UNRATE", label="실업률 (항복 판정용)")
         raw["GOLD"] = _YahooFetcher._fetch_yahoo_series("GC=F", label="금 선물 (오버레이)")
+        # 주요국 M2 (달러 환산) — 미국은 위에서 받은 M2SL 재사용
+        raw.update(global_m2.load(fred_client, raw.get("M2", pd.Series(dtype=float))))
         return raw
 
     def _run_liquidity_diagnosis(self, raw: dict, released: dict) -> list[IndicatorResult]:

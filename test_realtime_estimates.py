@@ -1,4 +1,4 @@
-"""실시간 추정치(버핏 지표·이자비용/GDP) 계산 점검. 실행: python test_realtime_estimates.py"""
+"""실시간 추정치(버핏 지표·이자비용/GDP)·주요국 M2 달러 환산 계산 점검. 실행: python test_realtime_estimates.py"""
 import pandas as pd
 
 from main_combined import CombinedDashboard
@@ -22,4 +22,14 @@ est2 = CombinedDashboard._interest_realtime(interest, gdp2, rate, debt)
 assert list(est2.index) == list(rate.index)
 assert est2["2026-01-31":"2026-03-31"].mean() == 4.0   # 공식 분기 평균 = 40/1000
 assert est2["2026-04-30"] == 6.0                       # 300 × 0.2 / 1000
+
+# 주요국 M2 달러 환산: 유로·파운드 환율은 '1단위당 달러'라 곱하고, 엔·원은 '1달러당 현지통화'라 나눔. 환율은 월평균
+from data.global_m2 import to_usd
+m = pd.to_datetime(["2026-01-01"])
+d = pd.to_datetime(["2026-01-05", "2026-01-20"])
+usd = to_usd({"US": pd.Series([100.0], m), "EZ": pd.Series([10.0], m), "KR": pd.Series([2800.0], m)},
+             {"EZ": pd.Series([1.0, 1.2], d), "KR": pd.Series([1300.0, 1500.0], d)})
+assert usd["US"].iloc[0] == 100.0
+assert abs(usd["EZ"].iloc[0] - 11.0) < 1e-9    # 10 × 평균 1.1
+assert abs(usd["KR"].iloc[0] - 2.0) < 1e-9     # 2800 ÷ 평균 1400
 print("ok")

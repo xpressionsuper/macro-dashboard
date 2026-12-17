@@ -46,6 +46,8 @@ COMBINED_CHARTS: dict[str, list[str]] = {
     # 물가: 헤드라인 vs 근원
     "CPI_ALL":  ["CPI_CORE", "STICKY"],
     "PCE_ALL":  ["PCE_CORE"],
+    # 유동성 ③ 주요국 M2 (달러 환산) 비교
+    "GM2_US":   ["GM2_EZ", "GM2_JP", "GM2_UK", "GM2_KR"],
     # 투자 ① 버핏 지표: 공식(분기) + 실시간 추정(일간)
     "BUFFETT":  ["BUFFETT_EST"],
     # 투자 ③ 이자비용/GDP: 공식(분기) + 추정(월간)
@@ -75,6 +77,7 @@ SLOT_TITLES: dict[str, str] = {
     "HY_OAS":         "크레딧 스프레드 (HY · BBB · IG)",
     "CPI_ALL":        "소비자물가 (헤드라인 · 근원 · 끈적한 물가, YoY)",
     "PCE_ALL":        "PCE 물가 (헤드라인 · 근원, YoY)",
+    "GM2_US":         "주요국 M2 (달러 환산, 영국은 M4)",
     "BUFFETT":        "버핏 지표 (공식 분기 · 실시간 추정)",
     "INTEREST_GDP":   "연방정부 이자비용/GDP (공식 분기 · 월간 추정)",
     "DEBT_SHORT":     "국채 잔액 (단기 · 장기)",
@@ -112,6 +115,7 @@ MARKET_EVENTS: list[tuple[str, str, str, int]] = [
 EVENT_CHARTS: set[str] = {
     # 유동성
     "BS", "FED_COUPONS", "SRF", "RRP", "RESERVES", "DISC_WIN", "TGA", "NET_LIQ", "SOFR_SPR", "M2", "M2_YOY",
+    "GM2_TOTAL", "GM2_US",
     "FEDFUNDS", "SOFR", "HY_OAS", "NFCI", "VIX", "DGS10", "DFII10", "TERM_PREMIUM",
     # 투자
     "BUFFETT", "CAPE", "SKEW", "MARGIN_DEBT", "DEBT_TOTAL", "DEBT_SHORT", "INTEREST_GDP", "DEBT_SHORT_SHARE",
