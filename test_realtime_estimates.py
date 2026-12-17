@@ -24,7 +24,7 @@ assert est2["2026-01-31":"2026-03-31"].mean() == 4.0   # 공식 분기 평균 = 
 assert est2["2026-04-30"] == 6.0                       # 300 × 0.2 / 1000
 
 # 주요국 M2 달러 환산: 유로·파운드 환율은 '1단위당 달러'라 곱하고, 엔·원은 '1달러당 현지통화'라 나눔. 환율은 월평균
-from data.global_m2 import to_usd
+from data.global_m2 import to_usd, yoy
 m = pd.to_datetime(["2026-01-01"])
 d = pd.to_datetime(["2026-01-05", "2026-01-20"])
 usd = to_usd({"US": pd.Series([100.0], m), "EZ": pd.Series([10.0], m), "KR": pd.Series([2800.0], m)},
@@ -33,3 +33,9 @@ assert usd["US"].iloc[0] == 100.0
 assert abs(usd["EZ"].iloc[0] - 11.0) < 1e-9    # 10 × 평균 1.1
 assert abs(usd["KR"].iloc[0] - 2.0) < 1e-9     # 2800 ÷ 평균 1400
 print("ok")
+
+# M2 전년비: 1년 전 같은 달 대비 %, 1년 전 값이 없는 달은 버림
+_s = pd.Series([100.0, 105.0, 110.0], index=pd.to_datetime(["2024-01-01", "2024-06-01", "2025-01-01"]))
+_y = yoy(_s)
+assert list(_y.index) == [pd.Timestamp("2025-01-01")] and abs(_y.iloc[0] - 10) < 1e-9
+print("yoy ok")

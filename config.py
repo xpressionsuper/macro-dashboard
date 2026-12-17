@@ -217,6 +217,22 @@ NET_LIQUIDITY: list[IndicatorMeta] = [
              "한국 M2(평잔, 계절조정)를 매달 평균 원/달러 환율로 달러로 바꾼 값입니다. 원화 약세면 원화 통화량이 늘어도 달러 환산값은 줄 수 있습니다."),
         ]
     ],
+    *[
+        IndicatorMeta(
+            key=f"GM2Y_{code}", name_ko=f"{name} M2 증가율", name_en=f"{name_en} M2 YoY",
+            description=f"{name} {agg}가 1년 전 같은 달보다 몇 % 늘었는지입니다. 환율 영향을 빼려고 {cur} 기준으로 계산했습니다.",
+            direction="↑유동성 증가", source=src, category=3, fred_id=None, unit="%",
+            when_up="그 나라 은행 대출·정부 지출·중앙은행 완화로 통화 공급이 빨라질 때 상승합니다.",
+            when_down="긴축이나 대출 위축으로 통화 공급이 느려지거나 줄어들 때 하락·마이너스 전환합니다.",
+        )
+        for code, name, name_en, agg, cur, src in [
+            ("US", "미국", "US", "M2", "달러", "FRED: M2SL"),
+            ("EZ", "유로존", "Euro Area", "M2", "유로", "ECB: BSI M2"),
+            ("JP", "일본", "Japan", "M2", "엔화", "BOJ: M2 평잔"),
+            ("UK", "영국", "UK", "M4(영국 대표 광의통화)", "파운드", "BoE: M4 LPMAUYN"),
+            ("KR", "한국", "Korea", "M2", "원화", "한국은행 ECOS 161Y005"),
+        ]
+    ],
 ]
 
 

@@ -79,8 +79,13 @@ def to_usd(local: dict[str, pd.Series], fx: dict[str, pd.Series]) -> dict[str, p
     return out
 
 
+def yoy(s: pd.Series) -> pd.Series:
+    """월별 시리즈의 전년 같은 달 대비 증가율(%). 1년 전 달이 없으면 버림."""
+    return (s / s.shift(freq=pd.DateOffset(years=1)) - 1).dropna() * 100
+
+
 def load(fred: FredClient, us_m2: pd.Series) -> dict[str, pd.Series]:
-    """GM2_<나라>(십억 달러)와 GM2_TOTAL(5개국이 모두 있는 달의 합). 실패한 나라는 빈 시리즈."""
+    """GM2_<나라>(십억 달러), GM2Y_<나라>(현지 통화 기준 전년비 %)와 GM2_TOTAL(5개국이 모두 있는 달의 합). 실패한 나라는 빈 시리즈."""
     start = fred._start
     fx = {"EZ": fred.fetch_series("DEXUSEU", label="달러/유로 환율"),
           "JP": fred.fetch_series("DEXJPUS", label="엔/달러 환율"),
@@ -95,6 +100,9 @@ def load(fred: FredClient, us_m2: pd.Series) -> dict[str, pd.Series]:
             local[c] = pd.Series(dtype=float)
     usd = to_usd({c: s for c, s in local.items() if not s.empty}, fx)
     out = {f"GM2_{c}": usd.get(c, pd.Series(dtype=float)).rename(f"GM2_{c}") for c in COUNTRIES}
+    # 증가율은 현지 통화 기준 — 달러 기준이면 환율 변동이 통화량 증가처럼 보임
+    out.update({f"GM2Y_{c}": yoy(local[c]).reindex(out[f"GM2_{c}"].index).dropna().rename(f"GM2Y_{c}")
+                for c in COUNTRIES if not local[c].empty})
     for c in COUNTRIES:
         print(f"  {'✅' if len(out[f'GM2_{c}']) else '❌'}  {'M2 달러 환산 ' + c:<36} {len(out[f'GM2_{c}'])} pts")
     parts = [out[f"GM2_{c}"] for c in COUNTRIES]
