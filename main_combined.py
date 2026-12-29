@@ -59,6 +59,7 @@ from indicators                  import capitulation
 from dashboard.chart_builder     import ChartBuilder
 from dashboard.html_exporter     import HtmlExporter
 from notify.telegram_sender      import TelegramSender
+from weekly                      import snapshot
 from main import MacroDashboard as _YahooFetcher   # Yahoo 벤치마크 fetch 재사용
 
 OUTPUT_HTML  = "combined_dashboard.html"
@@ -151,6 +152,16 @@ class CombinedDashboard:
             **{cat + KR_OFFSET: meta for cat, meta in kr_meta.items()},
         }
 
+        groups = [
+            ("유동성", list(liq_cfg.CATEGORY_META.keys())),
+            ("투자", [cat + INV_OFFSET for cat in inv_cfg.CATEGORY_META.keys()]),
+            ("물가", [cat + INF_OFFSET for cat in inf_cfg.CATEGORY_META.keys()]),
+            ("경기침체", [cat + REC_OFFSET for cat in rec_cfg.CATEGORY_META.keys()]),
+            *([("한국", [cat + KR_OFFSET for cat in kr_meta.keys()])] if KR_ENABLED else []),
+        ]
+        if os.environ.get("WEEKLY_JSON"):   # 주간 리포트(weekly/)가 쓸 지표 자료
+            snapshot.save(os.environ["WEEKLY_JSON"], all_results, category_meta, groups, capitulation.assess(merged_raw))
+
         print("\n[7/8]  차트 생성")
         builder = ChartBuilder(all_results, merged_raw)
         figures = builder.build_all()
@@ -162,15 +173,10 @@ class CombinedDashboard:
             page_title="미국 경기·유동성·물가·투자 통합 대시보드",
             sidebar_title="통합 매크로 모니터",
             data_sources="FRED · TreasuryDirect · NY Fed",
-            sidebar_groups=[
-                ("유동성", list(liq_cfg.CATEGORY_META.keys())),
-                ("투자", [cat + INV_OFFSET for cat in inv_cfg.CATEGORY_META.keys()]),
-                ("물가", [cat + INF_OFFSET for cat in inf_cfg.CATEGORY_META.keys()]),
-                ("경기침체", [cat + REC_OFFSET for cat in rec_cfg.CATEGORY_META.keys()]),
-                *([("한국", [cat + KR_OFFSET for cat in kr_meta.keys()])] if KR_ENABLED else []),
-            ],
+            sidebar_groups=groups,
             top_panel=capitulation.render_panel(merged_raw),
             top_nav=("연준 항복 판정", "fed-capitulation"),
+            page_link=("주간 리포트", "weekly/") if any(Path("weekly").glob("20*/content.json")) else None,
         ).export(OUTPUT_HTML)
 
         TelegramSender(liq_cfg.TELEGRAM_TOKEN, liq_cfg.TELEGRAM_CHAT_ID).send_report(

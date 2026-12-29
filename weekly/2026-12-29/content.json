@@ -1,0 +1,96 @@
+{
+ "date": "2026-12-29",
+ "since": "2026-12-22",
+ "headline": "10년물 금리 {{DGS10}}, 그래도 시장은 안도했다",
+ "lede": "연준이 12월에 금리를 올린 뒤 국채금리는 5년 내 가장 높은 축에 머물러 있습니다. 그런데 성탄절 주간 주식시장의 불안은 오히려 빠르게 가라앉았습니다. 물가가 아직 높고 고용은 제자리라, 이 안도가 이어질지는 1월 첫 두 주의 고용과 물가 발표에서 드러납니다.",
+ "points": [
+  {"title": "금리는 높은 자리에서 내려오지 않는다", "body": "10년물 국채금리는 {{DGS10}}로 1주일 새 {{DGS10:chg:abs}} 올랐습니다. 석 달 전보다는 {{DGS10:m3:abs}} 낮지만 여전히 높은 자리입니다. 물가를 뺀 실질금리도 {{DFII10}}입니다. 최근 5년의 가장 낮은 값을 0, 가장 높은 값을 100으로 줄 세우면 두 금리의 자리는 각각 {{DGS10:pct5}}, {{DFII10:pct5}}입니다."},
+  {"title": "주식과 회사채의 긴장은 풀렸다", "body": "주식시장의 불안을 나타내는 VIX는 {{VIX:prev}}에서 {{VIX}}로 내려왔습니다. 신용도가 낮은 기업의 가산금리도 {{HY_OAS}}로 1주일 새 {{HY_OAS:chg:abs}} 줄었습니다. 다만 석 달 전보다는 아직 {{HY_OAS:m3:abs}} 높습니다."},
+  {"title": "해고는 적지만 일자리도 늘지 않는다", "body": "11월 일자리는 {{PAYEMS:chg:abs}} 줄었고, 신규 실업수당 청구는 {{ICSA_R}}으로 매우 낮습니다. 그런데 이 청구 건수는 여러 주의 접수 시스템이 사이버 공격을 받은 시기의 숫자라 그대로 믿기 어렵습니다.[[giz]]"}
+ ],
+ "regime": {"title": "지금 국면: 경기는 버티고, 돈의 값은 비싸지는 중", "body": "지표만 보면 침체가 시작됐다는 증거는 약합니다. 3분기 성장률은 연율 4.3%였고[[gdp]] 소비와 생산도 크게 꺾이지 않았습니다. 부담은 금리 쪽에서 커지고 있습니다. 물가가 목표를 크게 웃돌아 연준이 경기를 돕기 어려운 상태이고, 정부 이자 부담과 회사채 가산금리도 석 달 전보다 높습니다. 침체 위험은 아직 낮지만, 고용이 더 약해질 때 버틸 여유는 줄었습니다."},
+ "sections": [
+  {"group": "유동성", "state": "시중 자금은 늘었지만, 하루짜리 자금시장은 연말을 앞두고 빡빡해졌습니다.",
+   "body": [
+    "연준 자산에서 정부 계좌와 역레포를 뺀 넷 유동성은 {{NET_LIQ}}로 한 달 새 {{NET_LIQ:m1:abs}} 늘었습니다. 연준이 돈을 크게 풀어서가 아니라, 정부가 계좌(TGA)에 쌓아 둔 돈을 {{TGA:m1:abs}} 줄이며 쓴 영향이 큽니다. 은행이 연준에 맡긴 지급준비금은 {{RESERVES}}입니다.",
+    "반면 국채를 맡기고 하루 돈을 빌리는 금리(SOFR)는 연준이 지급준비금에 주는 이자보다 {{SOFR_SPR}} 높아졌습니다. 1주일 전에는 {{SOFR_SPR:prev}} 차이였습니다. 연말에는 은행들이 장부를 줄이느라 이런 일이 잦습니다. 연준의 비상 대출 창구인 상설레포 이용액이 28일 0이었으니, 돈이 막힌 상태로 보기는 이릅니다.",
+    "연준의 단기 국채 보유는 석 달 새 {{FED_BILLS:m3:abs}} 늘었습니다. 대시보드의 '연준 항복 판정'이 3단계로 표시되는 이유입니다. 그러나 같은 기간 주택담보증권(MBS)이 {{MBS:m3:abs}} 줄었고, 뉴욕 연은은 그 상환금으로 단기 국채를 사고 있습니다.[[desk]] 늘어난 단기 국채의 상당 부분은 새 돈이 아니라 자산을 바꿔 담은 결과로 보는 편이 맞습니다."
+   ],
+   "charts": [{"key": "NET_LIQ", "title": "넷 유동성"}, {"key": "SOFR_SPR", "title": "SOFR와 지급준비금 이자의 차이", "ref": {"value": 0.05, "label": "대시보드 경계선"}}, {"key": "DGS10", "title": "10년물 국채금리"}, {"key": "HY_OAS", "title": "하이일드 회사채 가산금리"}]},
+  {"group": "투자", "state": "주가는 다시 비싸졌고, 빚을 낸 투자는 한발 물러섰습니다.",
+   "body": [
+    "S&P 500은 28일 7,418.97로 마감했습니다.[[ap]] 10월 6일에 세운 최고치보다 약 5% 낮습니다.[[close]] 주식 시가총액을 경제 규모로 나눈 버핏 지표의 실시간 추정치는 {{BUFFETT_EST}}로, 최근 5년의 자리로는 100 가운데 {{BUFFETT_EST:pct5}}입니다.",
+    "증권사에서 빚을 내 투자한 금액은 11월 {{MARGIN_DEBT}}로 한 달 새 {{MARGIN_DEBT:chg:abs}} 줄었습니다. 주가가 흔들린 가을에 일부 빚이 정리된 셈입니다. 그래도 1년 전보다는 {{MARGIN_DEBT:y1:abs}} 많습니다.",
+    "정부 쪽 부담은 계속 커집니다. 연방정부 이자비용은 추정치로 GDP의 {{INTEREST_GDP_EST}}까지 올라왔습니다. 국채 가운데 1년 이하 단기채의 비율은 {{DEBT_SHORT_SHARE}}입니다. 단기채가 많을수록 연준의 금리 인상이 정부 이자비용에 빨리 옮겨 붙습니다."
+   ],
+   "charts": [{"key": "VIX", "title": "VIX 변동성 지수"}, {"key": "BUFFETT_EST", "title": "버핏 지표 실시간 추정"}, {"key": "MARGIN_DEBT", "title": "빚을 낸 주식 투자(마진부채)"}, {"key": "INTEREST_GDP_EST", "title": "연방정부 이자비용/GDP 추정"}]},
+  {"group": "물가", "state": "겉으로 보이는 물가는 주춤했지만, 근원 물가는 다시 올랐습니다.",
+   "body": [
+    "연준이 기준으로 삼는 PCE 물가는 11월에 전년보다 {{PCE_ALL}} 올라 전달({{PCE_ALL:prev}})보다 상승 폭이 줄었습니다. 식품과 에너지를 뺀 근원 PCE는 {{PCE_CORE}}로 오히려 {{PCE_CORE:chg:abs}} 높아졌습니다. 연준 목표인 2%와는 아직 거리가 있습니다.[[fed]]",
+    "근원 소비자물가도 9월 {{CPI_CORE:prev}}에서 11월 {{CPI_CORE}}로 뛰었습니다. 이 숫자는 조금 깎아서 봐야 합니다. 지난해 가을 정부 셧다운으로 집세 조사가 빠지면서 비교 기준이 낮아졌고, 한 분석은 상승분 가운데 0.12~0.25%p가 이 때문이라고 추정합니다.[[base]]",
+    "유가도 변수입니다. WTI 현물은 22일 {{OIL}}로 1주일 새 {{OIL:chg:abs}} 올랐습니다. 다만 선물은 28일 80달러 아래로 내려와[[oil28]] 상승세가 이어졌다고 보기는 어렵습니다."
+   ],
+   "charts": [{"key": "PCE_CORE", "title": "근원 PCE 물가(전년비)", "ref": {"value": 2, "label": "연준 목표"}}, {"key": "CPI_CORE", "title": "근원 소비자물가(전년비)"}, {"key": "OIL", "title": "WTI 유가(현물)"}, {"key": "WAGE", "title": "시간당 임금 상승률(전년비)"}]},
+  {"group": "경기침체", "state": "소비는 버티고 있지만, 고용은 늘지도 줄지도 않는 상태입니다.",
+   "body": [
+    "11월 비농업 일자리는 {{PAYEMS:chg:abs}} 줄었습니다. 9월과 10월 수치도 합쳐서 7만 8천 명 낮춰졌습니다.[[jobs]] 구인 건수는 10월 {{JOLTS}}으로 전달보다 {{JOLTS:chg:abs}} 늘어, 기업의 채용 수요가 무너진 모습은 아닙니다.",
+    "소비자의 형편은 빠듯해졌습니다. 시간당 임금은 전년보다 {{WAGE}} 올랐는데 소비자물가는 {{CPI_ALL}} 올랐습니다. 월급이 물가를 따라가지 못한다는 뜻입니다. 11월 소비는 물가를 빼고도 0.3% 늘었지만 저축률은 4.2%에 그쳤습니다.[[pce]]",
+    "산업생산지수는 {{INDPRO}}로 1년 전보다 높습니다. 내구재 주문은 11월에 {{DGORDER:chg:abs}} 줄었지만, 항공기 같은 큰 주문에 따라 달마다 크게 움직이는 지표라 한 달만으로 판단하기는 이릅니다."
+   ],
+   "charts": [{"key": "ICSA_R", "title": "신규 실업수당 청구"}, {"key": "PAYEMS", "title": "비농업 고용자 수"}, {"key": "RSAFS", "title": "소매판매"}, {"key": "UMCSENT", "title": "미시간대 소비자심리지수"}]}
+ ],
+ "news": [
+  {"when": "12월 9일(배경)", "title": "연준, 만장일치로 금리 인상", "body": "기준금리 목표 범위를 4.00~4.25%로 0.25%p 올렸습니다.[[fed]] 위원들의 2027년 말 금리 전망 중간값은 4.6%로, 9월의 4.1%보다 높아졌습니다.[[sep]]", "effect": "2년물 국채금리가 {{DGS2}}로 한 달 새 {{DGS2:m1:abs}} 올랐습니다. 시장이 추가 인상을 금리에 반영하고 있습니다."},
+  {"when": "12월 23일", "title": "11월 근원 물가는 오르고 3분기 성장률은 높아졌다", "body": "11월 PCE 물가는 전년보다 3.8%, 근원은 3.4% 올랐습니다.[[pce]] 같은 날 나온 3분기 성장률 최종치는 연율 4.3%로, 2분기 2.2%보다 높습니다.[[gdp]]", "effect": "성장이 강하고 물가가 높으니 연준이 서둘러 멈출 이유가 적습니다. 10년물 금리는 24일 {{DGS10}}였습니다."},
+  {"when": "12월 23일", "title": "미국과 중국, 무역 휴전 6개월 연장", "body": "1월 10일에 끝날 예정이던 합의를 7월 10일까지 늘렸습니다.[[truce]] 다음 날 트럼프 대통령은 첨단 반도체의 중국 수출을 더 조이는 법안에 거부권을 쓰지 않겠다고 말했습니다.[[chip]]", "effect": "휴전 소식 뒤 주가가 올랐고 VIX는 9월 이후 가장 낮게 마감했습니다. 반면 그 주 반도체 주식은 4.69% 내렸습니다.[[week]]"},
+  {"when": "12월 23일", "title": "실업수당 청구, 2주째 같은 수준", "body": "19일까지 한 주의 신규 청구는 18만 1천 건으로 앞 주와 같았습니다.[[claims]] 12월 초부터 여러 주의 실업보험 시스템이 사이버 공격을 받아, 접수하지 못한 청구가 통계에서 빠졌을 수 있습니다.[[giz]]", "effect": "청구 건수는 최근 5년 가운데 최저에 가깝습니다. 시스템이 복구되면 밀린 신청이 한꺼번에 잡혀 갑자기 뛸 수 있습니다."},
+  {"when": "12월 28일", "title": "미국, 쿠바 군사시설 공습", "body": "호르무즈 해협의 유조선 피해도 이어졌지만, 달러가 강해지면서 WTI 선물은 80달러 아래로 내려갔습니다.[[oil28]] 주식은 대형 기술주와 여행 관련주를 중심으로 소폭 내렸습니다.[[ap]]", "effect": "대시보드의 유가는 22일, VIX는 24일 자료라 이 소식이 아직 담기지 않았습니다."}
+ ],
+ "conflicts": [
+  {"title": "금리는 경고하는데 변동성은 평온하다", "body": "5년 자료를 0~100으로 줄 세우면 10년물 실질금리는 {{DFII10:pct5}}, VIX는 {{VIX:pct5}} 자리에 있습니다. 거래가 적은 연말이라 불안이 작게 보일 수도 있습니다. 거래가 정상으로 돌아오는 1월 둘째 주에도 VIX가 낮다면 시장이 높은 금리에 적응했다는 쪽에 힘이 실립니다."},
+  {"title": "일자리는 줄었는데 실업수당 청구도 적다", "body": "기업이 사람을 더 뽑지도, 내보내지도 않으면 두 숫자가 함께 나올 수 있습니다. 하지만 사이버 공격으로 청구 건수가 덜 잡혔을 가능성도 있어, 지금은 어느 쪽인지 가리기 어렵습니다."},
+  {"title": "주가는 회복했는데 회사채는 덜 회복했다", "body": "VIX는 석 달 전 수준으로 돌아왔지만 하이일드 가산금리는 그때보다 {{HY_OAS:m3:abs}} 높습니다. 10월 이후 AI 기업의 채권이 많이 팔렸고, 특히 데이터센터 채권의 가산금리는 석 달 새 중간값 기준 118bp 벌어졌습니다.[[ai]] 채권 투자자가 주식 투자자보다 조심스러운 상태입니다."}
+ ],
+ "calendar": [
+  {"when": "12월 31일 04:00", "title": "연준 12월 회의록", "body": "추가 인상을 두고 위원들의 생각이 얼마나 갈렸는지 볼 수 있습니다. 28일 기준 시장은 1월 인상 가능성을 약 83%로 보고 있습니다.[[cnbc]]"},
+  {"when": "1월 6일 00:00", "title": "12월 ISM 제조업지수, 11월 구인 건수(JOLTS)", "body": "제조업 경기와 채용을 같은 시각에 확인합니다.[[ism]] 채용이 살아나는지는 구인 건수와 자발적 이직률에서 드러납니다.[[cal]]"},
+  {"when": "1월 8일 22:30", "title": "12월 고용보고서", "body": "11월 감소가 일시적이었는지 가려집니다.[[cal]] 일자리 수와 함께 임금 상승률도 중요합니다."},
+  {"when": "1월 13일 22:30", "title": "12월 소비자물가", "body": "셧다운 때문에 낮아진 비교 기준의 영향이 남아 있어, 전년비보다 전월비를 함께 보는 편이 정확합니다.[[cal]][[base]]"},
+  {"when": "1월 28일 04:00", "title": "연준 금리 결정", "body": "26~27일 회의 결과가 한국 시간 28일 새벽에 나옵니다.[[fomc]]"}
+ ],
+ "watch": [
+  {"title": "SOFR와 지급준비금 이자의 차이가 1월에 줄어드는가", "body": "지금은 {{SOFR_SPR}}입니다. 연말이 지나고도 벌어져 있으면 계절 요인이 아니라 자금 부족을 의심해야 합니다."},
+  {"title": "실업수당 청구가 시스템 복구 뒤에도 낮은가", "body": "지금은 {{ICSA_R}}입니다. 밀린 신청이 반영된 뒤의 숫자가 고용의 실제 모습에 가깝습니다."},
+  {"title": "하이일드 가산금리가 계속 내려가는가", "body": "지금은 {{HY_OAS}}입니다. 10년물 금리가 높은데도 줄어들면 기업이 높은 금리를 견딘다는 신호입니다."}
+ ],
+ "notes": [
+  "첫 리포트입니다. 지난주에 지켜보자고 한 것의 결과는 다음 호부터 싣습니다.",
+  "지표마다 기준일이 다릅니다. 시장 지표는 대부분 12월 24일, 월간 지표는 10월이나 11월 자료입니다.",
+  "10월 소비자물가의 전년비는 지난해 셧다운으로 비교할 값이 없습니다. 그래서 11월 값을 9월과 비교했습니다.",
+  "미시간대 소비자심리지수는 무료 자료가 한 달 늦게 공개돼 11월 값을 썼습니다.",
+  "5년 내 위치는 최근 5년 자료 안에서 계산한 순위입니다. 일정은 모두 한국 시간입니다.",
+  "공개 자료를 정리한 글이며 투자 권유가 아닙니다."
+ ],
+ "sources": [
+  {"id": "fed", "title": "Federal Reserve issues FOMC statement (2026-12-09)", "publisher": "연방준비제도", "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm"},
+  {"id": "sep", "title": "Summary of Economic Projections (2026-12-09)", "publisher": "연방준비제도", "url": "https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20261209.htm"},
+  {"id": "fomc", "title": "FOMC meeting calendars", "publisher": "연방준비제도", "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"},
+  {"id": "desk", "title": "Treasury Securities Operational Details", "publisher": "뉴욕 연방준비은행", "url": "https://www.newyorkfed.org/markets/domestic-market-operations/monetary-policy-implementation/treasury-securities/treasury-securities-operational-details"},
+  {"id": "pce", "title": "Personal Income and Outlays, November 2026", "publisher": "미국 경제분석국(BEA)", "url": "https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026"},
+  {"id": "gdp", "title": "Gross Domestic Product, Q3 2026 (3rd estimate)", "publisher": "미국 경제분석국(BEA)", "url": "https://www.bea.gov/data/gdp/gross-domestic-product"},
+  {"id": "jobs", "title": "November jobs report: payrolls fell by 6,000 (2026-12-04)", "publisher": "Trend & Ticker", "url": "https://trendandticker.com/news/markets/capital-markets/2026-12-04/november-jobs-report-payrolls-fall-6000-revisions"},
+  {"id": "claims", "title": "Jobless claims hold at 181,000 in week to December 19", "publisher": "Trend & Ticker", "url": "https://trendandticker.com/news/markets/capital-markets/2026-12-24/jobless-claims-181000-seasonal-factors-four-claims"},
+  {"id": "giz", "title": "Cyberattacks may be distorting U.S. unemployment claims (2026-12-18)", "publisher": "Gizmodo", "url": "https://gizmodo.com/hackers-may-be-making-americas-job-market-look-better-than-it-is-2000854260"},
+  {"id": "base", "title": "Core CPI rose to 2.9% in November 2026: the base effect", "publisher": "Crimson Umbrella", "url": "https://crimsonumbrella.com/insights/core-inflation-november-2026"},
+  {"id": "truce", "title": "U.S., China extend trade truce by six months (2026-12-23)", "publisher": "CNBC", "url": "https://www.cnbc.com/2026/12/23/trump-china-trade-truce-extension-bessent-greer.html"},
+  {"id": "chip", "title": "Trump says he'll sign chips export bill (2026-12-24)", "publisher": "AP, PBS News", "url": "https://www.pbs.org/newshour/politics/trump-says-hell-sign-chips-export-bill-after-announcing-extension-of-trade-truce-with-china"},
+  {"id": "week", "title": "Stock Market and Economic Report for December 25, 2026", "publisher": "Edward Lane", "url": "https://edwardlane.substack.com/p/stock-market-and-economic-report-9fd"},
+  {"id": "oil28", "title": "Crude Falls as Stronger Dollar Limits Gains (2026-12-28)", "publisher": "Bloomberg, Rigzone", "url": "https://www.rigzone.com/news/crude_falls_as_stronger_dollar_limits_gains-28-dec-2026-185416-article"},
+  {"id": "ap", "title": "How major US stock indexes fared Monday 12/28/2026", "publisher": "AP, Yahoo Finance", "url": "https://finance.yahoo.com/markets/world-indices/articles/major-us-stock-indexes-fared-214251417.html"},
+  {"id": "close", "title": "December 28, 2026 Stock Market Close", "publisher": "Portfolio Terminal", "url": "https://portfolio-terminal.com/markets/stock-market-close/december-28-2026"},
+  {"id": "ai", "title": "AI debt selloff exposes growing divide in financing its growth (2026-12-02)", "publisher": "Reuters, AOL", "url": "https://www.aol.com/articles/analysis-ai-debt-selloff-exposes-050257000.html"},
+  {"id": "cnbc", "title": "Treasury yields hold steady as traders return from holidays (2026-12-28)", "publisher": "CNBC", "url": "https://www.cnbc.com/2026/12/28/treasury-yields-holiday-week.html"},
+  {"id": "ism", "title": "ISM PMI Release Dates 2027", "publisher": "YX Insights", "url": "https://www.yxinsights.com/p/ism-pmi-release-dates-2027"},
+  {"id": "cal", "title": "U.S. economic calendar", "publisher": "Vision Board Finance", "url": "https://visionboardfinance.com/economic-calendar/"}
+ ]
+}

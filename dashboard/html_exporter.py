@@ -178,7 +178,7 @@ _JS_NAV = """
 <script>
 (function () {
   var sections = document.querySelectorAll('.category-section');
-  var navItems = document.querySelectorAll('.nav-item');
+  var navItems = document.querySelectorAll('.nav-item[href^="#"]');
 
   // 메뉴는 #앵커 링크라 이동은 브라우저가 처리 — 여기선 현재 위치 표시만.
   // 섹션이 화면보다 몇 배 길면 'N% 보일 때' 방식은 끝내 안 걸리므로, 화면 위쪽을 지난 마지막 섹션을 현재로 봄
@@ -343,6 +343,7 @@ class HtmlExporter:
         sidebar_groups: Optional[list[tuple[str, list[int]]]] = None,
         top_panel:    str = "",          # 헤더 바로 아래, 모든 카테고리 위에 넣을 HTML (id 필요)
         top_nav:      Optional[tuple[str, str]] = None,  # (사이드바 표시명, 패널 id)
+        page_link:    Optional[tuple[str, str]] = None,  # (사이드바 표시명, 다른 페이지 주소)
     ):
         self._figures       = figures
         self._results       = {r.key: r for r in results}
@@ -354,6 +355,7 @@ class HtmlExporter:
         self._sidebar_groups = sidebar_groups   # [(그룹명, [카테고리 번호...]), ...]
         self._top_panel     = top_panel
         self._top_nav       = top_nav
+        self._page_link     = page_link
 
         # "최신" 배지는 딱 하나의 최고값이 아니라, 오늘로부터 1주일 이내에
         # 발표된 지표는 전부 하이라이트합니다. (기준일이 아니라 발표일 기준)
@@ -411,6 +413,9 @@ class HtmlExporter:
         if self._top_nav:
             label, target = self._top_nav
             items = f'<a class="nav-item" href="#{target}">{label}</a>' + items
+        if self._page_link:
+            label, url = self._page_link
+            items = f'<a class="nav-item" href="{url}">{label}</a>' + items
         return f"""
 <nav class="sidebar" aria-label="카테고리">
   <div class="sidebar-title">{self._sidebar_title}</div>

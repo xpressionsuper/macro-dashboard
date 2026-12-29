@@ -45,3 +45,12 @@ FMP_API_KEY=your_key_here
 ```
 
 키가 없으면 발급 절차를 안내하고, 다른 무료(API 불필요) 스킬인 market-breadth-analyzer로 대체 진행할지 물어본다.
+
+## 주간 리포트 (GitHub 자동 발행)
+
+- `.github/workflows/weekly_report.yml`이 매주 일요일 아침(예약 04:17 KST, GitHub 지연 감안)에 대시보드 지표를 새로 받고 Claude가 글을 써서
+  검사를 통과하면 `weekly/<날짜>/`에 커밋하고 Pages를 다시 배포한다. 주소: https://xpressionsuper.github.io/macro-dashboard/weekly/
+- 지표 저장 `weekly/snapshot.py`, 검사·화면 생성 `weekly/report.py`, Claude 지시문 `weekly/prompt.md`(내용·말투를 바꾸려면 이 파일).
+- 수동 실행: `gh workflow run weekly_report.yml -f publish=true` (false면 올리지 않고 시험만).
+- 인증은 저장소 Secret `CLAUDE_CODE_OAUTH_TOKEN`. 만료되면 `claude setup-token`으로 새로 만들어 바꾼다.
+- 봇이 main에 직접 커밋하므로 이 PC에서 작업하기 전에 `git pull`을 먼저 한다.

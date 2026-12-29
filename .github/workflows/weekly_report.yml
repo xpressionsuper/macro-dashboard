@@ -1,0 +1,121 @@
+name: 주간 매크로 리포트
+
+on:
+  schedule:
+    - cron: '17 19 * * 6'     # 일요일 04:17 KST. GitHub 예약이 4~6시간 밀리는 일이 잦아 아침에 나오도록 이르게 잡음
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 검사를 통과하면 페이지에 올리기
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly-report
+
+jobs:
+  # 인터넷 글을 읽는 단계. 저장소에 쓸 권한이 없다
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      date: ${{ steps.d.outputs.date }}
+    env:
+      TZ: Asia/Seoul
+    steps:
+      - name: 토큰 확인
+        env:
+          T: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: '[ -n "$T" ] || { echo "::error::저장소 Secret CLAUDE_CODE_OAUTH_TOKEN이 없습니다"; exit 1; }'
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - id: d
+        run: |
+          D=$(date +%F); echo "date=$D" >> "$GITHUB_OUTPUT"; echo "DATE=$D" >> "$GITHUB_ENV"
+          echo "SINCE=$(date -d '7 days ago' +%F)" >> "$GITHUB_ENV"
+          echo "PREV=$(ls -d weekly/20*/ | xargs -n1 basename | awk -v d="$D" '$0 < d' | tail -1)" >> "$GITHUB_ENV"
+      - name: 준비
+        run: |
+          pip install -q -r requirements.txt playwright & npm install -g --silent @anthropic-ai/claude-code & wait
+          python weekly/snapshot.py && python weekly/report.py --test
+      - name: 대시보드 지표 수집
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          WEEKLY_JSON: weekly/${{ steps.d.outputs.date }}/data.json
+        run: python main_combined.py
+      - uses: actions/upload-artifact@v4     # Claude가 손대기 전의 지표 원본. 발행 때는 이것을 쓴다
+        with:
+          name: data
+          path: weekly/${{ steps.d.outputs.date }}/data.json
+          if-no-files-found: error
+      - name: Claude 분석
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          rm -f "weekly/$DATE/content.json"
+          envsubst '$DATE $SINCE $PREV' < weekly/prompt.md | timeout 45m claude -p --model opus --permission-mode acceptEdits \
+            --allowedTools "Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Bash(python weekly/report.py:*)" \
+            --output-format json > "$RUNNER_TEMP/claude.json" || echo "claude 종료 코드 $?"
+          python - "$RUNNER_TEMP/claude.json" <<'PY'
+          import json, sys
+          r = json.load(open(sys.argv[1], encoding="utf-8"))
+          print("분:", round(r.get("duration_ms", 0) / 60000, 1), "차례:", r.get("num_turns"), "거부된 도구:", r.get("permission_denials"))
+          print(r.get("result"))
+          sys.exit(1 if r.get("is_error", True) else 0)
+          PY
+      - name: 배포 전 검사
+        run: python weekly/report.py build "$DATE" "weekly/$DATE/report.html" && python weekly/report.py look "weekly/$DATE/report.html" shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: preview
+          path: |
+            shots
+            weekly/${{ steps.d.outputs.date }}
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: content
+          path: weekly/${{ steps.d.outputs.date }}/content.json
+          if-no-files-found: error
+
+  # 깨끗한 코드와 원본 지표로 다시 검사한 뒤 올린다
+  publish:
+    needs: analyze
+    if: ${{ github.event_name == 'schedule' || inputs.publish }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: write
+    env:
+      DATE: ${{ needs.analyze.outputs.date }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: data
+          path: weekly/${{ needs.analyze.outputs.date }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: content
+          path: weekly/${{ needs.analyze.outputs.date }}
+      - run: python3 weekly/report.py build "$DATE" /tmp/report.html
+      - name: 커밋과 배포
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "weekly/$DATE/data.json" "weekly/$DATE/content.json"
+          git diff --cached --quiet || git commit -m "Weekly macro report $DATE"
+          git pull --rebase && git push
+          gh workflow run macro_monitor.yml --ref main

@@ -56,7 +56,7 @@ jobs:
         run: python main_combined.py
 
       - name: Pages용 파일 준비
-        run: mkdir site && cp combined_dashboard.html site/index.html
+        run: mkdir site && cp combined_dashboard.html site/index.html && python weekly/report.py site site
 
       - uses: actions/upload-pages-artifact@v3
         with:
