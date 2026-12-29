@@ -119,37 +119,35 @@ def chart(g, r):
 
 
 CSS = """
-/* 색의 역할: 청록 한 계열을 밝기로만 나눈다(짙은 틀 → 중간 톤 바탕 → 조금 밝은 판). 따뜻한 색은 '지금 국면' 한 곳에만 */
-:root{--deep:#0f3f4c;--deep-2:#1a5261;--on:#f0f5f5;--on-2:#c3dadd;--apricot:#e0c499;--apricot-ink:#3f270a;--paper:#d3dddf;--sunk:#c4d1d4;--panel:#e2e9ea;--line:#afc0c4;--ink:#12252b;--ink-2:#2c4148;--muted:#40555c;--link:#0a5064;--c:#0f5468;--t:#c3d5d9;
---font:'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color-scheme:light}
-*{box-sizing:border-box;margin:0;padding:0}html,body{overflow-x:clip}html{scroll-behavior:smooth;scrollbar-color:var(--deep-2) var(--sunk)}::selection{background:var(--apricot);color:var(--apricot-ink)}
-body{background:var(--paper);color:var(--ink);font:400 17px/1.75 var(--font);letter-spacing:-.01em;word-break:keep-all;overflow-wrap:break-word;font-variant-numeric:tabular-nums}
-a{color:var(--link);text-underline-offset:3px}:focus-visible{outline:2px solid var(--link);outline-offset:3px;border-radius:3px}
-.in{max-width:900px;margin:0 auto;padding:0 24px}p{max-width:46em}
-.hero{background:var(--deep);color:var(--on);padding:26px 0 60px}.top{display:flex;justify-content:space-between;gap:16px;font-size:15px}.hero a{color:var(--on);text-decoration:none}.hero a:hover{text-decoration:underline}.hero :focus-visible,.band.deep :focus-visible{outline-color:var(--apricot)}
-h1{font-size:clamp(30px,5.6vw,50px);line-height:1.24;letter-spacing:-.035em;font-weight:750;text-wrap:balance;margin:60px 0 20px}
-.lede{font-size:19px;color:var(--on-2)}.meta{color:var(--on-2);font-size:14px;margin-top:18px}
-h2{font-size:28px;letter-spacing:-.03em;line-height:1.3;font-weight:750;margin-bottom:16px;text-wrap:balance}h3{font-size:18px;letter-spacing:-.02em;line-height:1.45;margin-bottom:6px;font-weight:700}
-p+p{margin-top:14px}.sub{color:var(--muted);font-size:15px;margin:-8px 0 18px}
-.areas{background:var(--deep-2)}.areas .in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 28px}.areas a{color:var(--on-2);text-decoration:none;padding:22px 0 26px;line-height:1.5;font-size:15.5px}.areas b{display:block;color:var(--on);font-size:19px;margin-bottom:6px}.areas a:hover b{text-decoration:underline;text-underline-offset:4px}.areas a:focus-visible{outline-color:var(--apricot);outline-offset:-5px}
-.band{padding:64px 0}.band.sunk{background:var(--sunk)}.band.deep{background:var(--deep);color:var(--on)}.band.deep p{color:var(--on-2)}.band.deep .item{border-color:var(--deep-2)}.band.flush{padding-top:0}
-.now{color:var(--c)}
-.points{list-style:none}.points li,.item{padding:20px 0;border-bottom:1px solid var(--line)}.points li:first-child,.item:first-of-type{padding-top:4px}.points li:last-child,.item:last-child{border-bottom:0;padding-bottom:0}.points p,.item p,.body p{color:var(--ink-2)}
-.regime{margin-top:40px;background:var(--apricot);color:var(--apricot-ink);border-radius:14px;padding:28px 30px}.regime h3{font-size:21px}
-.state{font-size:19px;color:var(--ink)!important;font-weight:650;margin-bottom:12px;line-height:1.55}
-.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:30px}.chart{background:var(--panel);border-radius:12px;padding:16px 16px 12px}.chart figcaption{display:flex;justify-content:space-between;gap:10px;font-size:15px;align-items:baseline}
-.chart b{font-weight:650}.now{white-space:nowrap;font-weight:700}.chart svg{width:100%;height:auto;display:block;touch-action:pan-y;margin-top:6px}.when{font-size:13px;color:var(--muted)}
-.grid{stroke:var(--line)}.tick{fill:var(--muted);font-size:11.5px}.area{fill:var(--t)}.line{fill:none;stroke:var(--c);stroke-width:2;stroke-linejoin:round}.ref{stroke:var(--ink-2);stroke-dasharray:4 4}
-.dot{fill:var(--c);stroke:var(--panel);stroke-width:2}.cross{stroke:var(--ink-2);opacity:0}svg.on .cross{opacity:1}
-table{border-collapse:collapse;width:100%;font-size:15px}th{font-weight:500;color:var(--muted);text-align:right;font-size:14px}td{text-align:right;color:var(--ink-2);white-space:nowrap}
-th,td{padding:11px 0 11px 16px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left;padding-left:0;color:var(--ink);font-weight:600;white-space:normal;min-width:150px}th:first-child{color:var(--muted);font-weight:500}td small{display:block;font-size:13px;font-weight:500;color:var(--muted);line-height:1.4}
-.bar{display:block;height:6px;border-radius:0 3px 3px 0;background:var(--c);margin:5px 0 0 auto}
-.row{display:grid;grid-template-columns:122px minmax(0,1fr);gap:20px}.row time{color:var(--link);font-weight:650;font-size:15px;padding-top:1px}.item .effect{margin-top:10px;background:var(--panel);border-radius:8px;padding:10px 14px}.effect b{color:var(--ink);font-weight:650}
-.cite{font-size:12px;vertical-align:super;line-height:0;text-decoration:none;padding:0 2px;font-weight:600}.regime .cite{color:inherit}.src{font-size:15px;color:var(--ink-2);padding-left:26px}.src li{padding:4px 0}.src li:target{background:var(--apricot)}
-.notes{list-style:none;font-size:15px;color:var(--ink-2);margin-bottom:52px}.notes li{padding:5px 0}.list a{text-decoration:none}.list h2{font-size:21px;margin-bottom:6px}
-@media(max-width:760px){.areas .in{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:640px){body{font-size:16px}.in{padding:0 20px}.hero{padding-bottom:40px}h1{margin-top:40px}h2{font-size:24px}.lede{font-size:17.5px}.band{padding:48px 0}.areas .in{padding-block:6px 10px;gap:0 20px}.areas a{padding:12px 0;font-size:14.5px}.charts{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr);gap:2px}.regime{padding:22px 20px}
-table,tbody{display:block}thead{display:none}tr{display:grid;grid-template-columns:1fr auto;padding:12px 0;border-bottom:1px solid var(--line)}td{border:0;padding:1px 0;text-align:right}td:first-child{min-width:0}td:nth-child(3){text-align:left}td:nth-child(5){display:none}}
+/* stock-etf-trading 심리 리포트와 같은 테마: 남색 첫 화면, 명조 제목, 청회색 바탕에 흰 판, 강조는 파랑 하나. 어두운 화면 설정도 그대로 따른다 */
+:root{--bg:#eef1f5;--panel:#fff;--sunk:#e4e9f0;--ink:#0f1a2a;--muted:#536075;--line:#d3dae4;--accent:#1f4f8a;--tint:rgba(31,79,138,.1);--h-bg:#0c1522;--h-bg2:#13233a;
+--display:"Nanum Myeongjo","Batang",serif;--sans:"IBM Plex Sans KR","Malgun Gothic",system-ui,sans-serif;--mono:"IBM Plex Mono","IBM Plex Sans KR",Consolas,monospace;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0a0f17;--panel:#111a26;--sunk:#0d1520;--ink:#e7ecf3;--muted:#95a2b6;--line:#223042;--accent:#86b2ee;--tint:rgba(134,178,238,.12);--h-bg:#070c14;--h-bg2:#0f1c2f;color-scheme:dark}}
+*{box-sizing:border-box;margin:0;padding:0}html,body{overflow-x:clip}html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.7 var(--sans);word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--accent);text-underline-offset:3px}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.in{max-width:1080px;margin:0 auto;padding:0 16px}p{max-width:52em}
+h1,h2,.regime h3{font-family:var(--display);font-weight:800;text-wrap:balance}h1{font-size:clamp(1.8rem,4.2vw,3.1rem);line-height:1.22;letter-spacing:-.01em}h2{font-size:clamp(1.4rem,2.6vw,1.85rem);line-height:1.3;margin-bottom:16px}h3{font-size:1rem;line-height:1.6;font-weight:600;margin-bottom:3px}
+.hero{--ink:#eef2f8;--muted:#9aa8bd;--line:rgba(154,168,189,.18);--accent:#86b2ee;--tint:rgba(134,178,238,.12);--panel:#0c1522;background:radial-gradient(120% 90% at 85% 0%,var(--h-bg2),var(--h-bg) 60%);color:var(--ink)}
+.hero .in{padding-top:22px;padding-bottom:28px}.top{display:flex;justify-content:space-between;gap:16px;font-size:.88rem;margin-bottom:38px}.top a{color:var(--muted);text-decoration:none}.top a:hover{color:var(--ink);text-decoration:underline}
+.lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:24px 48px;align-items:start}.meta{color:var(--muted);font-size:.9rem;margin-top:14px}.lede{font-size:1.04rem;margin-top:22px}
+.hero .chart{background:none;border:0;padding:0}.hero .chart figcaption{display:grid;justify-content:stretch;gap:4px;text-align:right}.hero .chart b{font-weight:400;font-size:.95rem;color:var(--muted)}.hero .now{order:-1;font-size:clamp(2.4rem,5.5vw,4rem);font-weight:500;line-height:1.05;letter-spacing:-.03em}
+.areas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);margin-top:32px}.areas a{padding:18px 20px 4px;color:var(--muted);font-size:.85rem;line-height:1.65;text-decoration:none;border-left:1px solid var(--line)}.areas a:first-child{padding-left:0;border-left:0}
+.areas b{display:block;font-size:1.1rem;font-weight:600;color:var(--ink);margin-bottom:4px}.areas a:hover b{text-decoration:underline;text-underline-offset:4px}
+.band{padding-top:60px}.band:last-child{padding-bottom:72px}.sub{color:var(--muted);margin:-10px 0 18px}
+.points{list-style:none}.points,.items{border-top:1px solid var(--line)}.points li,.item{padding:15px 0;border-bottom:1px solid var(--line)}.points p,.item p{font-size:.95rem;color:var(--muted)}
+.body p+p{margin-top:12px}.body .state{font-size:1.06rem;font-weight:600}
+.regime{margin-top:28px;background:var(--tint);border-radius:12px;padding:22px 24px}.regime h3{font-size:1.25rem;color:var(--accent);margin-bottom:10px}
+.chart,.fig{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:24px}
+.chart figcaption{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.chart b{font-size:.95rem;font-weight:600}.now{font-family:var(--mono);font-size:1.1rem;white-space:nowrap;word-spacing:-.3em}.chart svg{width:100%;height:auto;display:block;touch-action:pan-y;margin-top:8px}.when{font-size:.8rem;color:var(--muted)}
+.grid{stroke:var(--line)}.tick{fill:var(--muted);font:10px var(--mono);word-spacing:-.3em}.area{fill:var(--tint)}.line{fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linejoin:round}.ref{stroke:var(--muted);stroke-dasharray:4 4}.dot{fill:var(--accent);stroke:var(--panel);stroke-width:2}.cross{stroke:var(--muted);opacity:0}svg.on .cross{opacity:1}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{padding:9px 0 9px 16px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}tr:last-child td{border-bottom:0}th{font-weight:500;color:var(--muted)}td{font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left;padding-left:0;white-space:normal}td:first-child{font-weight:600}td small{display:block;font-size:.8rem;font-weight:400;color:var(--muted);line-height:1.4}.bar{display:block;height:5px;border-radius:3px;background:var(--accent);margin:4px 0 0 auto}
+.row{display:grid;grid-template-columns:8.6em minmax(0,1fr);gap:4px 16px}.row time{font-size:.9rem;font-variant-numeric:tabular-nums;color:var(--muted)}.item .effect{margin-top:8px;background:var(--sunk);border-radius:6px;padding:7px 12px;font-size:.9rem}.effect b{color:var(--ink);font-weight:600}
+.cite{font-size:.72rem;vertical-align:super;line-height:0;text-decoration:none;padding:0 2px;font-weight:600}.src,.notes{font-size:.84rem;color:var(--muted)}.src{padding-left:26px}.notes{list-style:none;margin-bottom:48px}.src li,.notes li{padding:3px 0}.src li:target{background:var(--tint)}
+.list a{text-decoration:none}.list h2{font-size:1.3rem;margin:0}
+@media(max-width:760px){.lead,.charts{grid-template-columns:minmax(0,1fr)}.hero .chart figcaption{text-align:left}.areas{grid-template-columns:repeat(2,minmax(0,1fr))}.areas a{padding:14px 0 14px 16px}.areas a:nth-child(odd){padding-left:0;padding-right:16px;border-left:0}.areas a:nth-child(n+3){border-top:1px solid var(--line)}}
+@media(max-width:640px){.band{padding-top:48px}.row{grid-template-columns:minmax(0,1fr)}.regime{padding:18px}table,tbody{display:block}thead{display:none}tr{display:grid;grid-template-columns:1fr auto;padding:11px 0;border-bottom:1px solid var(--line)}tr:last-child{border:0}td{border:0;padding:1px 0}td:nth-child(3){text-align:left}td:nth-child(5){display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 """
 JS = """
@@ -161,7 +159,7 @@ s.addEventListener('pointerleave',()=>{at(l);s.classList.remove('on');n.textCont
 
 HOME = "https://xpressionsuper.github.io/macro-dashboard/"
 HEAD = ('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title>'
-        '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">'
+        '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@800&family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">'
         '<style>{css}</style></head><body>')
 
 
@@ -177,25 +175,30 @@ def render(c, data):
 
     item = lambda t, b: f'<div class="item"><h3>{tx(t)}</h3><p>{tx(b)}</p></div>'
     dated = lambda n, extra="": f'<div class="item row"><time>{html.escape(n["when"])}</time><div><h3>{tx(n["title"])}</h3><p>{tx(n["body"])}</p>{extra}</div></div>'
-    band = lambda title, body, cls="", attr="": f'<section class="band {cls}"{attr}><div class="in"><h2>{title}</h2>{body}</div></section>'
+    band = lambda title, body, attr="": f'<section class="band"{attr}><div class="in"><h2>{title}</h2>{body}</div></section>'
+    items = lambda xs: '<div class="items">' + "".join(xs) + "</div>"
     since, top = c["since"], movers(ind, c["since"])
     g = {name: f"g{i}" for i, name in enumerate(GROUPS)}
     home = {x["key"]: s["group"] for s in c["sections"] for x in s["charts"]}   # 표의 영역 이름을 본문 차트가 실린 곳과 맞춘다
     rows = "".join(f'<tr><td>{html.escape(r["name"])}<small>{home.get(k, r["group"])}</small></td><td>{fmt(r["value"], r["unit"])}</td><td>{"1주 전보다" if r["freq"] in ("일간", "주간") else "직전 발표보다"} {value(ind, k, "chg", False)}</td>'
                    f'<td>평소의 {r["times"]:.1f}배<span class="bar" style="width:{r["times"] / top[0][1]["times"] * 84:.0f}px"></span></td><td>{day(r["date"], r["freq"])}</td></tr>' for k, r in top)
-    H = [f'<h1>{tx(c["headline"])}</h1><p class="lede">{tx(c["lede"])}</p><p class="meta">{c["date"]} 발행, 지표 {len(ind)}개를 {data["made"]}에 수집</p></div></header>',
-         '<nav class="areas" aria-label="영역별 요약"><div class="in">' + "".join(f'<a href="#{g[s["group"]]}"><b>{s["group"]}</b>{html.escape(CITE.sub("", TOKEN.sub(lambda m: value(ind, *m.groups()), s["state"])))}</a>' for s in c["sections"]) + "</div></nav>",
+    ago = lambda r: "1주 전보다" if r["freq"] in ("일간", "주간") else "직전 발표보다"
+    m = TOKEN.search(c["headline"])   # 첫 화면의 큰 숫자: 제목에 나온 지표, 없으면 가장 크게 움직인 지표
+    k = m[1] if m else top[0][0] if top else c["sections"][0]["charts"][0]["key"]
+    H = [f'<div class="lead"><div><h1>{tx(c["headline"])}</h1><p class="meta">{c["date"]} 발행, 지표 {len(ind)}개를 {data["made"]}에 수집</p><p class="lede">{tx(c["lede"])}</p></div>'
+         + chart(dict(title=f'{ind[k]["name"]}, {ago(ind[k])} {value(ind, k, "chg", False)}'), ind[k]) + "</div>"
+         '<nav class="areas" aria-label="영역별 요약">' + "".join(f'<a href="#{g[s["group"]]}"><b>{s["group"]}</b>{html.escape(CITE.sub("", TOKEN.sub(lambda m: value(ind, *m.groups()), s["state"])))}</a>' for s in c["sections"]) + "</nav></div></header>",
          '<section class="band"><div class="in"><h2>이번 주 핵심</h2><ol class="points">' + "".join(f'<li><h3>{tx(p["title"])}</h3><p>{tx(p["body"])}</p></li>' for p in c["points"]) + "</ol>"
          f'<div class="regime"><h3>{tx(c["regime"]["title"])}</h3><p>{tx(c["regime"]["body"])}</p></div></div></section>']
-    if top: H.append(band("이번 주 크게 움직인 지표", f'<p class="sub">{since} 이후 새로 나온 값 가운데 최근 약 5년의 평균 움직임보다 1.5배 이상 크게 변한 것</p><table><thead><tr><th>지표</th><th>현재</th><th>변화</th><th>평소와 비교</th><th>기준일</th></tr></thead><tbody>{rows}</tbody></table>', "flush"))
-    for i, s in enumerate(c["sections"]):
+    if top: H.append(band("이번 주 크게 움직인 지표", f'<p class="sub">{since} 이후 새로 나온 값 가운데 최근 약 5년의 평균 움직임보다 1.5배 이상 크게 변한 것</p><div class="fig"><table><thead><tr><th>지표</th><th>현재</th><th>변화</th><th>평소와 비교</th><th>기준일</th></tr></thead><tbody>{rows}</tbody></table></div>'))
+    for s in c["sections"]:
         H.append(band(s["group"], f'<div class="body"><p class="state">{tx(s["state"])}</p>' + "".join(f"<p>{tx(b)}</p>" for b in s["body"]) + "</div>"
-                      + '<div class="charts">' + "".join(chart(x, ind[x["key"]]) for x in s["charts"]) + "</div>", "" if i % 2 else "sunk", f' id="{g[s["group"]]}"'))
-    H.append(band("무슨 일이 있었나", "".join(dated(n, f'<p class="effect"><b>지표로 보면</b> {tx(n["effect"])}</p>') for n in c["news"]), "sunk"))
-    H.append(band("서로 엇갈리는 신호", "".join(item(x["title"], x["body"]) for x in c["conflicts"])))
-    if c.get("review"): H.append(band("지난주에 지켜보자고 한 것", "".join(item(x["title"], x["body"]) for x in c["review"]), "flush"))
-    H.append(band("다가오는 일정", "".join(dated(n) for n in c["calendar"]), "flush"))
-    H.append(band("다음 리포트에서 확인할 것", "".join(item(x["title"], x["body"]) for x in c["watch"]), "deep"))
+                      + '<div class="charts">' + "".join(chart(x, ind[x["key"]]) for x in s["charts"]) + "</div>", f' id="{g[s["group"]]}"'))
+    H.append(band("무슨 일이 있었나", items(dated(n, f'<p class="effect"><b>지표로 보면</b> {tx(n["effect"])}</p>') for n in c["news"])))
+    H.append(band("서로 엇갈리는 신호", items(item(x["title"], x["body"]) for x in c["conflicts"])))
+    if c.get("review"): H.append(band("지난주에 지켜보자고 한 것", items(item(x["title"], x["body"]) for x in c["review"])))
+    H.append(band("다가오는 일정", items(dated(n) for n in c["calendar"])))
+    H.append(band("다음 리포트에서 확인할 것", items(item(x["title"], x["body"]) for x in c["watch"])))
     notes = '<ul class="notes">' + "".join(f"<li>{tx(n)}</li>" for n in c["notes"]) + "</ul>"
     src = {s["id"]: s for s in c["sources"]}
     H.append(band("읽을 때 주의할 점", notes + '<h2>출처</h2><ol class="src">' + "".join(f'<li id="s-{i}"><a href="{html.escape(src[i]["url"], quote=True)}" rel="noopener">{html.escape(src[i]["title"])}</a>, {html.escape(src[i]["publisher"])}</li>' for i in order) + "</ol>"))
