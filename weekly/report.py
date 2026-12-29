@@ -98,7 +98,7 @@ def movers(ind, since):
     return sorted(rows, key=lambda x: -x[1]["times"])[:10]
 
 
-def chart(g, r, n):
+def chart(g, r):
     pts = r["pts"]; W, H, L, R, T, B = 360, 190, 8, 52, 14, 24
     ref = g.get("ref"); vs = [p[1] for p in pts] + ([ref["value"]] if ref else [])
     lo, hi = min(vs), max(vs); pad = (hi - lo or 1) * .08; lo, hi = lo - pad, hi + pad
@@ -114,35 +114,44 @@ def chart(g, r, n):
     tip = json.dumps([[round(x(i), 1), round(y(p[1]), 1), day(p[0], r["freq"]) if r["freq"] in ("월간", "분기") else p[0], fmt(p[1], r["unit"])] for i, p in enumerate(pts)], ensure_ascii=False)
     label = f"{g['title']}, 최근 {pts[0][0][:7]}부터 {day(r['date'], r['freq'])}까지. 현재 {fmt(r['value'], r['unit'])}"
     return (f'<figure class="chart"><figcaption><b>{html.escape(g["title"])}</b><span class="now" data-now="{fmt(r["value"], r["unit"])}">{fmt(r["value"], r["unit"])}</span></figcaption>'
-            f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="{html.escape(label, quote=True)}" data-p="{html.escape(tip, quote=True)}">{grid}<path d="{path}" class="line"/>'
+            f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="{html.escape(label, quote=True)}" data-p="{html.escape(tip, quote=True)}"><path d="{path}L{x(len(pts) - 1):.1f} {H - B}L{L} {H - B}Z" class="area"/>{grid}<path d="{path}" class="line"/>'
             f'<line class="cross" y1="{T}" y2="{H - B}" x1="0" x2="0"/><circle class="dot" cx="{x(len(pts) - 1):.1f}" cy="{y(pts[-1][1]):.1f}" r="4"/></svg><p class="when">{day(r["date"], r["freq"])} 기준</p></figure>')
 
 
 CSS = """
-:root{--bg:#0e0e0d;--surface:#181817;--surface-2:#201f1e;--border:#2a2a28;--border-2:#383835;--accent:#3fc6ec;--text:#ecebe6;--text-2:#c3c2b7;--muted:#9b9991;--warn:#e0a530;
---font:'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color-scheme:dark}
-*{box-sizing:border-box;margin:0;padding:0}html,body{overflow-x:clip}
-body{background:var(--bg);color:var(--text);font:400 17px/1.75 var(--font);letter-spacing:-.01em;word-break:keep-all;overflow-wrap:break-word;font-variant-numeric:tabular-nums}
-a{color:var(--accent);text-underline-offset:3px}:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px}
-.wrap{max-width:820px;margin:0 auto;padding:28px 20px 96px}.top{display:flex;justify-content:space-between;gap:16px;font-size:15px}.top a{text-decoration:none}
-h1{font-size:clamp(28px,5.2vw,42px);line-height:1.28;letter-spacing:-.035em;font-weight:700;text-wrap:balance;margin:52px 0 18px}
-.lede{font-size:19px;color:var(--text-2);line-height:1.75}.meta{color:var(--muted);font-size:14px;margin-top:18px}
-h2{font-size:25px;letter-spacing:-.03em;line-height:1.35;margin:76px 0 16px;text-wrap:balance}h3{font-size:18px;letter-spacing:-.02em;line-height:1.45;margin-bottom:6px}
+/* 색의 역할: 짙은 청록 = 리포트의 틀(첫 화면·확인할 것·링크), 살구 = 이번 주 판단, --c/--t = 네 영역의 고유색과 옅은 바탕 */
+:root{--deep:#0f3f4c;--deep-2:#1a5261;--on:#f4f9f9;--on-2:#c3dadd;--apricot:#ffd9a8;--apricot-ink:#4a2c08;--paper:#fff;--sunk:#eef4f4;--line:#d5e0e2;--ink:#14272d;--ink-2:#3b5057;--muted:#54686f;--link:#0b647d;--c:#0f3f4c;--t:#eef4f4;
+--font:'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color-scheme:light}
+.g0{--c:#0b6e8a;--t:#e4f2f6}.g1{--c:#6a4bb0;--t:#f0ecf9}.g2{--c:#ad4f0a;--t:#fcefe2}.g3{--c:#b02a54;--t:#fbeaef}
+*{box-sizing:border-box;margin:0;padding:0}html,body{overflow-x:clip}html{scroll-behavior:smooth;scrollbar-color:var(--deep-2) var(--sunk)}::selection{background:var(--apricot);color:var(--apricot-ink)}
+body{background:var(--paper);color:var(--ink);font:400 17px/1.75 var(--font);letter-spacing:-.01em;word-break:keep-all;overflow-wrap:break-word;font-variant-numeric:tabular-nums}
+a{color:var(--link);text-underline-offset:3px}:focus-visible{outline:2px solid var(--link);outline-offset:3px;border-radius:3px}
+.in{max-width:900px;margin:0 auto;padding:0 24px}p{max-width:46em}
+.hero{background:var(--deep);color:var(--on);padding:26px 0 60px}.top{display:flex;justify-content:space-between;gap:16px;font-size:15px}.hero a{color:var(--on);text-decoration:none}.hero a:hover{text-decoration:underline}.hero :focus-visible,.band.deep :focus-visible{outline-color:var(--apricot)}
+h1{font-size:clamp(30px,5.6vw,50px);line-height:1.24;letter-spacing:-.035em;font-weight:750;text-wrap:balance;margin:60px 0 20px}
+.lede{font-size:19px;color:var(--on-2)}.meta{color:var(--on-2);font-size:14px;margin-top:18px}
+h2{font-size:28px;letter-spacing:-.03em;line-height:1.3;font-weight:750;margin-bottom:16px;text-wrap:balance}h3{font-size:18px;letter-spacing:-.02em;line-height:1.45;margin-bottom:6px;font-weight:700}
 p+p{margin-top:14px}.sub{color:var(--muted);font-size:15px;margin:-8px 0 18px}
-.points{list-style:none;margin-top:44px;border-top:1px solid var(--border-2)}.points li,.item{padding:20px 0;border-bottom:1px solid var(--border)}.points p,.item p,section>p{color:var(--text-2)}
-.regime{margin-top:40px;background:var(--surface);border-radius:12px;padding:24px 26px}.regime p{color:var(--text-2)}
-.state{font-size:18px;color:var(--text)!important;font-weight:600;margin-bottom:12px}
-.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 28px;margin-top:28px}.chart figcaption{display:flex;justify-content:space-between;gap:10px;font-size:15px;align-items:baseline}
-.chart b{font-weight:600}.now{white-space:nowrap;color:var(--text-2)}.chart svg{width:100%;height:auto;display:block;touch-action:pan-y;margin-top:6px}.when{font-size:13px;color:var(--muted)}
-.grid{stroke:var(--border)}.tick{fill:var(--muted);font-size:11.5px}.line{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round}.ref{stroke:var(--warn);stroke-dasharray:4 4}
-.dot{fill:var(--accent);stroke:var(--bg);stroke-width:2}.cross{stroke:var(--muted);opacity:0}svg.on .cross{opacity:1}
-.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th{font-weight:500;color:var(--muted);text-align:right;font-size:14px}td{text-align:right;color:var(--text-2);white-space:nowrap}
-th,td{padding:10px 0 10px 16px;border-bottom:1px solid var(--border)}th:first-child,td:first-child{text-align:left;padding-left:0;color:var(--text);white-space:normal;min-width:150px}
-.row{display:grid;grid-template-columns:116px minmax(0,1fr);gap:18px}.row time{color:var(--muted);font-size:15px;padding-top:1px}.effect{margin-top:8px}.effect b{color:var(--text);font-weight:600}
-.cite{font-size:12px;vertical-align:super;line-height:0;text-decoration:none;padding:0 1px}.src{font-size:15px;color:var(--text-2);padding-left:26px}.src li{padding:4px 0}.src li:target{color:var(--text);background:var(--surface-2)}
-.notes{list-style:none;font-size:15px;color:var(--text-2)}.notes li{padding:5px 0}
-@media(max-width:640px){body{font-size:16px}h1{margin-top:36px}h2{margin-top:60px;font-size:22px}.lede{font-size:17.5px}.charts{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr);gap:2px}.regime{padding:20px 18px}
-table,tbody{display:block}thead{display:none}tr{display:grid;grid-template-columns:1fr auto;padding:10px 0;border-bottom:1px solid var(--border)}td{border:0;padding:1px 0;text-align:right}td:first-child{min-width:0}td:nth-child(3){text-align:left}td:nth-child(5){display:none}}
+.areas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.areas a{background:var(--c);color:#fff;text-decoration:none;padding:20px 22px 24px;line-height:1.5;font-size:15.5px}.areas b{display:block;font-size:19px;margin-bottom:6px}.areas a:hover b{text-decoration:underline;text-underline-offset:4px}.areas a:focus-visible{outline-color:#fff;outline-offset:-5px}
+.band{padding:64px 0}.band.tint{background:var(--t)}.band.sunk{background:var(--sunk)}.band.deep{background:var(--deep);color:var(--on)}.band.deep p{color:var(--on-2)}.band.deep .item{border-color:var(--deep-2)}.band.flush{padding-top:0}
+.tint h2,.tint .now{color:var(--c)}
+.points{list-style:none}.points li,.item{padding:20px 0;border-bottom:1px solid var(--line)}.points li:first-child,.item:first-of-type{padding-top:4px}.points li:last-child,.item:last-child{border-bottom:0;padding-bottom:0}.points p,.item p,.body p{color:var(--ink-2)}
+.regime{margin-top:40px;background:var(--apricot);color:var(--apricot-ink);border-radius:14px;padding:28px 30px}.regime h3{font-size:21px}
+.state{font-size:19px;color:var(--ink)!important;font-weight:650;margin-bottom:12px;line-height:1.55}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:30px}.chart{background:var(--paper);border-radius:12px;padding:16px 16px 12px}.chart figcaption{display:flex;justify-content:space-between;gap:10px;font-size:15px;align-items:baseline}
+.chart b{font-weight:650}.now{white-space:nowrap;font-weight:700}.chart svg{width:100%;height:auto;display:block;touch-action:pan-y;margin-top:6px}.when{font-size:13px;color:var(--muted)}
+.grid{stroke:var(--line)}.tick{fill:var(--muted);font-size:11.5px}.area{fill:var(--t)}.line{fill:none;stroke:var(--c);stroke-width:2;stroke-linejoin:round}.ref{stroke:var(--ink-2);stroke-dasharray:4 4}
+.dot{fill:var(--c);stroke:var(--paper);stroke-width:2}.cross{stroke:var(--ink-2);opacity:0}svg.on .cross{opacity:1}
+table{border-collapse:collapse;width:100%;font-size:15px}th{font-weight:500;color:var(--muted);text-align:right;font-size:14px}td{text-align:right;color:var(--ink-2);white-space:nowrap}
+th,td{padding:11px 0 11px 16px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left;padding-left:0;color:var(--ink);font-weight:600;white-space:normal;min-width:150px}th:first-child{color:var(--muted);font-weight:500}td small{display:block;font-size:13px;font-weight:600;color:var(--c);line-height:1.4}
+.bar{display:block;height:6px;border-radius:0 3px 3px 0;background:var(--c);margin:5px 0 0 auto}
+.row{display:grid;grid-template-columns:122px minmax(0,1fr);gap:20px}.row time{color:var(--link);font-weight:650;font-size:15px;padding-top:1px}.item .effect{margin-top:10px;background:var(--sunk);border-radius:8px;padding:10px 14px}.effect b{color:var(--ink);font-weight:650}
+.cite{font-size:12px;vertical-align:super;line-height:0;text-decoration:none;padding:0 2px;font-weight:600}.regime .cite{color:inherit}.src{font-size:15px;color:var(--ink-2);padding-left:26px}.src li{padding:4px 0}.src li:target{background:var(--apricot)}
+.notes{list-style:none;font-size:15px;color:var(--ink-2);margin-bottom:52px}.notes li{padding:5px 0}.list a{text-decoration:none}.list h2{font-size:21px;margin-bottom:6px}
+@media(max-width:760px){.areas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){body{font-size:16px}.in{padding:0 20px}.hero{padding-bottom:40px}h1{margin-top:40px}h2{font-size:24px}.lede{font-size:17.5px}.band{padding:48px 0}.areas a{padding:16px 18px 18px;font-size:14.5px}.charts{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr);gap:2px}.regime{padding:22px 20px}
+table,tbody{display:block}thead{display:none}tr{display:grid;grid-template-columns:1fr auto;padding:12px 0;border-bottom:1px solid var(--line)}td{border:0;padding:1px 0;text-align:right}td:first-child{min-width:0}td:nth-child(3){text-align:left}td:nth-child(5){display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 """
 JS = """
 document.querySelectorAll('svg[data-p]').forEach(s=>{const p=JSON.parse(s.dataset.p),c=s.querySelector('.cross'),d=s.querySelector('.dot'),f=s.closest('figure'),n=f.querySelector('.now'),w=f.querySelector('.when'),w0=w.textContent,l=p[p.length-1];
@@ -168,25 +177,31 @@ def render(c, data):
         return CITE.sub(lambda m: f'<a class="cite" href="#s-{m[1]}" aria-label="출처 {order.index(m[1]) + 1}">{order.index(m[1]) + 1}</a>', t)
 
     item = lambda t, b: f'<div class="item"><h3>{tx(t)}</h3><p>{tx(b)}</p></div>'
-    since = c["since"]
-    rows = "".join(f'<tr><td>{html.escape(r["name"])}</td><td>{fmt(r["value"], r["unit"])}</td><td>{"1주 전보다" if r["freq"] in ("일간", "주간") else "직전 발표보다"} {value(ind, k, "chg", False)}</td><td>평소의 {r["times"]:.1f}배</td><td>{day(r["date"], r["freq"])}</td></tr>' for k, r in movers(ind, since))
-    H = [f'<h1>{tx(c["headline"])}</h1><p class="lede">{tx(c["lede"])}</p><p class="meta">{c["date"]} 발행, 지표 {len(ind)}개를 {data["made"]}에 수집</p>',
-         '<ol class="points">' + "".join(f'<li><h3>{tx(p["title"])}</h3><p>{tx(p["body"])}</p></li>' for p in c["points"]) + "</ol>",
-         f'<div class="regime"><h3>{tx(c["regime"]["title"])}</h3><p>{tx(c["regime"]["body"])}</p></div>',
-         f'<section><h2>이번 주 크게 움직인 지표</h2><p class="sub">{since} 이후 새로 나온 값 가운데 최근 약 5년의 평균 움직임보다 1.5배 이상 크게 변한 것</p><div class="scroll"><table><thead><tr><th>지표</th><th>현재</th><th>변화</th><th>평소와 비교</th><th>기준일</th></tr></thead><tbody>{rows}</tbody></table></div></section>']
+    dated = lambda n, extra="": f'<div class="item row"><time>{html.escape(n["when"])}</time><div><h3>{tx(n["title"])}</h3><p>{tx(n["body"])}</p>{extra}</div></div>'
+    band = lambda title, body, cls="", attr="": f'<section class="band {cls}"{attr}><div class="in"><h2>{title}</h2>{body}</div></section>'
+    since, top = c["since"], movers(ind, c["since"])
+    g = {name: f"g{i}" for i, name in enumerate(GROUPS)}
+    home = {x["key"]: s["group"] for s in c["sections"] for x in s["charts"]}   # 표의 영역 색을 본문 차트와 맞춘다
+    rows = "".join(f'<tr class="{g[home.get(k, r["group"])]}"><td>{html.escape(r["name"])}<small>{home.get(k, r["group"])}</small></td><td>{fmt(r["value"], r["unit"])}</td><td>{"1주 전보다" if r["freq"] in ("일간", "주간") else "직전 발표보다"} {value(ind, k, "chg", False)}</td>'
+                   f'<td>평소의 {r["times"]:.1f}배<span class="bar" style="width:{r["times"] / top[0][1]["times"] * 84:.0f}px"></span></td><td>{day(r["date"], r["freq"])}</td></tr>' for k, r in top)
+    H = [f'<h1>{tx(c["headline"])}</h1><p class="lede">{tx(c["lede"])}</p><p class="meta">{c["date"]} 발행, 지표 {len(ind)}개를 {data["made"]}에 수집</p></div></header>',
+         '<nav class="areas" aria-label="영역별 요약">' + "".join(f'<a class="{g[s["group"]]}" href="#{g[s["group"]]}"><b>{s["group"]}</b>{html.escape(CITE.sub("", TOKEN.sub(lambda m: value(ind, *m.groups()), s["state"])))}</a>' for s in c["sections"]) + "</nav>",
+         '<section class="band"><div class="in"><h2>이번 주 핵심</h2><ol class="points">' + "".join(f'<li><h3>{tx(p["title"])}</h3><p>{tx(p["body"])}</p></li>' for p in c["points"]) + "</ol>"
+         f'<div class="regime"><h3>{tx(c["regime"]["title"])}</h3><p>{tx(c["regime"]["body"])}</p></div></div></section>']
+    if top: H.append(band("이번 주 크게 움직인 지표", f'<p class="sub">{since} 이후 새로 나온 값 가운데 최근 약 5년의 평균 움직임보다 1.5배 이상 크게 변한 것</p><table><thead><tr><th>지표</th><th>현재</th><th>변화</th><th>평소와 비교</th><th>기준일</th></tr></thead><tbody>{rows}</tbody></table>', "flush"))
     for s in c["sections"]:
-        H.append(f'<section><h2>{s["group"]}</h2><p class="state">{tx(s["state"])}</p>' + "".join(f"<p>{tx(b)}</p>" for b in s["body"])
-                 + '<div class="charts">' + "".join(chart(g, ind[g["key"]], 0) for g in s["charts"]) + "</div></section>")
-    H.append("<section><h2>무슨 일이 있었나</h2>" + "".join(f'<div class="item row"><time>{html.escape(n["when"])}</time><div><h3>{tx(n["title"])}</h3><p>{tx(n["body"])}</p><p class="effect"><b>지표로 보면</b> {tx(n["effect"])}</p></div></div>' for n in c["news"]) + "</section>")
-    H.append("<section><h2>서로 엇갈리는 신호</h2>" + "".join(item(x["title"], x["body"]) for x in c["conflicts"]) + "</section>")
-    if c.get("review"): H.append("<section><h2>지난주에 지켜보자고 한 것</h2>" + "".join(item(x["title"], x["body"]) for x in c["review"]) + "</section>")
-    H.append("<section><h2>다가오는 일정</h2>" + "".join(f'<div class="item row"><time>{html.escape(n["when"])}</time><div><h3>{tx(n["title"])}</h3><p>{tx(n["body"])}</p></div></div>' for n in c["calendar"]) + "</section>")
-    H.append("<section><h2>다음 리포트에서 확인할 것</h2>" + "".join(item(x["title"], x["body"]) for x in c["watch"]) + "</section>")
-    H.append('<section><h2>읽을 때 주의할 점</h2><ul class="notes">' + "".join(f"<li>{tx(n)}</li>" for n in c["notes"]) + "</ul></section>")
+        H.append(band(s["group"], f'<div class="body"><p class="state">{tx(s["state"])}</p>' + "".join(f"<p>{tx(b)}</p>" for b in s["body"]) + "</div>"
+                      + '<div class="charts">' + "".join(chart(x, ind[x["key"]]) for x in s["charts"]) + "</div>", f'tint {g[s["group"]]}', f' id="{g[s["group"]]}"'))
+    H.append(band("무슨 일이 있었나", "".join(dated(n, f'<p class="effect"><b>지표로 보면</b> {tx(n["effect"])}</p>') for n in c["news"])))
+    H.append(band("서로 엇갈리는 신호", "".join(item(x["title"], x["body"]) for x in c["conflicts"]), "sunk"))
+    if c.get("review"): H.append(band("지난주에 지켜보자고 한 것", "".join(item(x["title"], x["body"]) for x in c["review"])))
+    H.append(band("다가오는 일정", "".join(dated(n) for n in c["calendar"]), "flush" if c.get("review") else ""))
+    H.append(band("다음 리포트에서 확인할 것", "".join(item(x["title"], x["body"]) for x in c["watch"]), "deep"))
+    notes = '<ul class="notes">' + "".join(f"<li>{tx(n)}</li>" for n in c["notes"]) + "</ul>"
     src = {s["id"]: s for s in c["sources"]}
-    H.append('<section><h2>출처</h2><ol class="src">' + "".join(f'<li id="s-{i}"><a href="{html.escape(src[i]["url"], quote=True)}" rel="noopener">{html.escape(src[i]["title"])}</a>, {html.escape(src[i]["publisher"])}</li>' for i in order) + "</ol></section>")
+    H.append(band("읽을 때 주의할 점", notes + '<h2>출처</h2><ol class="src">' + "".join(f'<li id="s-{i}"><a href="{html.escape(src[i]["url"], quote=True)}" rel="noopener">{html.escape(src[i]["title"])}</a>, {html.escape(src[i]["publisher"])}</li>' for i in order) + "</ol>"))
     title = html.escape(re.sub(r"\[\[\w+\]\]", "", TOKEN.sub(lambda m: value(ind, *m.groups()), c["headline"])))
-    return (HEAD.format(title=title, css=CSS) + f'<main class="wrap"><div class="top"><a href="{HOME}weekly/">주간 매크로 리포트</a><a href="{HOME}">대시보드 보기</a></div>{"".join(H)}</main><script>{JS}</script></body></html>')
+    return (HEAD.format(title=title, css=CSS) + f'<main><header class="hero"><div class="in"><div class="top"><a href="{HOME}weekly/">주간 매크로 리포트</a><a href="{HOME}">대시보드 보기</a></div>{"".join(H)}</main><script>{JS}</script></body></html>')
 
 
 def build(date, out):
@@ -221,10 +236,10 @@ def site(out):
         c, data = json.loads(f.read_text(encoding="utf-8")), json.loads((f.parent / "data.json").read_text(encoding="utf-8"))
         d = Path(out) / "weekly" / f.parent.name; d.mkdir(parents=True, exist_ok=True)
         page = render(c, data); (d / "index.html").write_text(page, encoding="utf-8")
-        rows.append(f'<li><a href="{f.parent.name}/"><h3>{re.search("<title>(.*?)</title>", page)[1]}</h3></a><p>{f.parent.name}</p></li>')
+        rows.append(f'<li><a href="{f.parent.name}/"><h2>{re.search("<title>(.*?)</title>", page)[1]}</h2></a><p>{f.parent.name}</p></li>')
     if not rows: return 0
     (Path(out) / "weekly" / "index.html").write_text(HEAD.format(title="주간 매크로 리포트", css=CSS)
-        + f'<main class="wrap"><div class="top"><span></span><a href="{HOME}">대시보드 보기</a></div><h1>주간 매크로 리포트</h1><p class="lede">대시보드 지표와 한 주의 경제 뉴스를 함께 정리합니다. 매주 일요일에 나옵니다.</p><ol class="points">{"".join(rows)}</ol></main></body></html>', encoding="utf-8")
+        + f'<main><header class="hero"><div class="in"><div class="top"><span></span><a href="{HOME}">대시보드 보기</a></div><h1>주간 매크로 리포트</h1><p class="lede">대시보드 지표와 한 주의 경제 뉴스를 함께 정리합니다. 매주 일요일에 나옵니다.</p></div></header><section class="band"><div class="in"><ol class="points list">{"".join(rows)}</ol></div></section></main></body></html>', encoding="utf-8")
     print(f"weekly/: {len(rows)}편"); return 0
 
 
