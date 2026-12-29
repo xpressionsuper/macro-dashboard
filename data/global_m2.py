@@ -82,6 +82,8 @@ def to_usd(local: dict[str, pd.Series], fx: dict[str, pd.Series]) -> dict[str, p
 
 def yoy(s: pd.Series) -> pd.Series:
     """월별 시리즈의 전년 같은 달 대비 증가율(%). 1년 전 달이 없으면 버림."""
+    if s.empty:   # 수집에 실패한 나라 — 날짜 인덱스가 없어 shift가 죽는다
+        return s
     return (s / s.shift(freq=pd.DateOffset(years=1)) - 1).dropna() * 100
 
 

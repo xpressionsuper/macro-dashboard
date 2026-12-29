@@ -9,6 +9,9 @@ on:
         description: 검사를 통과하면 페이지에 올리기
         type: boolean
         default: false
+      date:
+        description: 리포트 날짜(YYYY-MM-DD). 비우면 오늘
+        default: ""
 
 permissions:
   contents: read
@@ -37,9 +40,12 @@ jobs:
         with:
           python-version: '3.12'
       - id: d
+        env:
+          PICK: ${{ inputs.date }}
         run: |
-          D=$(date +%F); echo "date=$D" >> "$GITHUB_OUTPUT"; echo "DATE=$D" >> "$GITHUB_ENV"
-          echo "SINCE=$(date -d '7 days ago' +%F)" >> "$GITHUB_ENV"
+          D=${PICK:-$(date +%F)}; [[ "$D" =~ ^20[0-9]{2}-[0-9]{2}-[0-9]{2}$ ]] || exit 1
+          echo "date=$D" >> "$GITHUB_OUTPUT"; echo "DATE=$D" >> "$GITHUB_ENV"
+          echo "SINCE=$(date -d "$D -7 days" +%F)" >> "$GITHUB_ENV"
           echo "PREV=$(ls -d weekly/20*/ | xargs -n1 basename | awk -v d="$D" '$0 < d' | tail -1)" >> "$GITHUB_ENV"
       - name: 준비
         run: |
@@ -48,6 +54,7 @@ jobs:
       - name: 대시보드 지표 수집
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          ECOS_API_KEY: ${{ secrets.ECOS_API_KEY }}
           WEEKLY_JSON: weekly/${{ steps.d.outputs.date }}/data.json
         run: python main_combined.py
       - uses: actions/upload-artifact@v4     # Claude가 손대기 전의 지표 원본. 발행 때는 이것을 쓴다
