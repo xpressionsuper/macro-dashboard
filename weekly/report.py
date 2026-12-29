@@ -119,10 +119,9 @@ def chart(g, r):
 
 
 CSS = """
-/* 색의 역할: 짙은 청록 = 리포트의 틀(첫 화면·확인할 것·링크), 살구 = 이번 주 판단, --c/--t = 네 영역의 고유색과 옅은 바탕 */
-:root{--deep:#0f3f4c;--deep-2:#1a5261;--on:#f4f9f9;--on-2:#c3dadd;--apricot:#ffd9a8;--apricot-ink:#4a2c08;--paper:#fff;--sunk:#eef4f4;--line:#d5e0e2;--ink:#14272d;--ink-2:#3b5057;--muted:#54686f;--link:#0b647d;--c:#0f3f4c;--t:#eef4f4;
+/* 색의 역할: 청록 한 계열을 밝기로만 나눈다(짙은 틀 → 중간 톤 바탕 → 조금 밝은 판). 따뜻한 색은 '지금 국면' 한 곳에만 */
+:root{--deep:#0f3f4c;--deep-2:#1a5261;--on:#f0f5f5;--on-2:#c3dadd;--apricot:#e0c499;--apricot-ink:#3f270a;--paper:#d3dddf;--sunk:#c4d1d4;--panel:#e2e9ea;--line:#afc0c4;--ink:#12252b;--ink-2:#2c4148;--muted:#40555c;--link:#0a5064;--c:#0f5468;--t:#c3d5d9;
 --font:'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color-scheme:light}
-.g0{--c:#0b6e8a;--t:#e4f2f6}.g1{--c:#6a4bb0;--t:#f0ecf9}.g2{--c:#ad4f0a;--t:#fcefe2}.g3{--c:#b02a54;--t:#fbeaef}
 *{box-sizing:border-box;margin:0;padding:0}html,body{overflow-x:clip}html{scroll-behavior:smooth;scrollbar-color:var(--deep-2) var(--sunk)}::selection{background:var(--apricot);color:var(--apricot-ink)}
 body{background:var(--paper);color:var(--ink);font:400 17px/1.75 var(--font);letter-spacing:-.01em;word-break:keep-all;overflow-wrap:break-word;font-variant-numeric:tabular-nums}
 a{color:var(--link);text-underline-offset:3px}:focus-visible{outline:2px solid var(--link);outline-offset:3px;border-radius:3px}
@@ -132,24 +131,24 @@ h1{font-size:clamp(30px,5.6vw,50px);line-height:1.24;letter-spacing:-.035em;font
 .lede{font-size:19px;color:var(--on-2)}.meta{color:var(--on-2);font-size:14px;margin-top:18px}
 h2{font-size:28px;letter-spacing:-.03em;line-height:1.3;font-weight:750;margin-bottom:16px;text-wrap:balance}h3{font-size:18px;letter-spacing:-.02em;line-height:1.45;margin-bottom:6px;font-weight:700}
 p+p{margin-top:14px}.sub{color:var(--muted);font-size:15px;margin:-8px 0 18px}
-.areas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.areas a{background:var(--c);color:#fff;text-decoration:none;padding:20px 22px 24px;line-height:1.5;font-size:15.5px}.areas b{display:block;font-size:19px;margin-bottom:6px}.areas a:hover b{text-decoration:underline;text-underline-offset:4px}.areas a:focus-visible{outline-color:#fff;outline-offset:-5px}
-.band{padding:64px 0}.band.tint{background:var(--t)}.band.sunk{background:var(--sunk)}.band.deep{background:var(--deep);color:var(--on)}.band.deep p{color:var(--on-2)}.band.deep .item{border-color:var(--deep-2)}.band.flush{padding-top:0}
-.tint h2,.tint .now{color:var(--c)}
+.areas{background:var(--deep-2)}.areas .in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 28px}.areas a{color:var(--on-2);text-decoration:none;padding:22px 0 26px;line-height:1.5;font-size:15.5px}.areas b{display:block;color:var(--on);font-size:19px;margin-bottom:6px}.areas a:hover b{text-decoration:underline;text-underline-offset:4px}.areas a:focus-visible{outline-color:var(--apricot);outline-offset:-5px}
+.band{padding:64px 0}.band.sunk{background:var(--sunk)}.band.deep{background:var(--deep);color:var(--on)}.band.deep p{color:var(--on-2)}.band.deep .item{border-color:var(--deep-2)}.band.flush{padding-top:0}
+.now{color:var(--c)}
 .points{list-style:none}.points li,.item{padding:20px 0;border-bottom:1px solid var(--line)}.points li:first-child,.item:first-of-type{padding-top:4px}.points li:last-child,.item:last-child{border-bottom:0;padding-bottom:0}.points p,.item p,.body p{color:var(--ink-2)}
 .regime{margin-top:40px;background:var(--apricot);color:var(--apricot-ink);border-radius:14px;padding:28px 30px}.regime h3{font-size:21px}
 .state{font-size:19px;color:var(--ink)!important;font-weight:650;margin-bottom:12px;line-height:1.55}
-.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:30px}.chart{background:var(--paper);border-radius:12px;padding:16px 16px 12px}.chart figcaption{display:flex;justify-content:space-between;gap:10px;font-size:15px;align-items:baseline}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:30px}.chart{background:var(--panel);border-radius:12px;padding:16px 16px 12px}.chart figcaption{display:flex;justify-content:space-between;gap:10px;font-size:15px;align-items:baseline}
 .chart b{font-weight:650}.now{white-space:nowrap;font-weight:700}.chart svg{width:100%;height:auto;display:block;touch-action:pan-y;margin-top:6px}.when{font-size:13px;color:var(--muted)}
 .grid{stroke:var(--line)}.tick{fill:var(--muted);font-size:11.5px}.area{fill:var(--t)}.line{fill:none;stroke:var(--c);stroke-width:2;stroke-linejoin:round}.ref{stroke:var(--ink-2);stroke-dasharray:4 4}
-.dot{fill:var(--c);stroke:var(--paper);stroke-width:2}.cross{stroke:var(--ink-2);opacity:0}svg.on .cross{opacity:1}
+.dot{fill:var(--c);stroke:var(--panel);stroke-width:2}.cross{stroke:var(--ink-2);opacity:0}svg.on .cross{opacity:1}
 table{border-collapse:collapse;width:100%;font-size:15px}th{font-weight:500;color:var(--muted);text-align:right;font-size:14px}td{text-align:right;color:var(--ink-2);white-space:nowrap}
-th,td{padding:11px 0 11px 16px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left;padding-left:0;color:var(--ink);font-weight:600;white-space:normal;min-width:150px}th:first-child{color:var(--muted);font-weight:500}td small{display:block;font-size:13px;font-weight:600;color:var(--c);line-height:1.4}
+th,td{padding:11px 0 11px 16px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left;padding-left:0;color:var(--ink);font-weight:600;white-space:normal;min-width:150px}th:first-child{color:var(--muted);font-weight:500}td small{display:block;font-size:13px;font-weight:500;color:var(--muted);line-height:1.4}
 .bar{display:block;height:6px;border-radius:0 3px 3px 0;background:var(--c);margin:5px 0 0 auto}
-.row{display:grid;grid-template-columns:122px minmax(0,1fr);gap:20px}.row time{color:var(--link);font-weight:650;font-size:15px;padding-top:1px}.item .effect{margin-top:10px;background:var(--sunk);border-radius:8px;padding:10px 14px}.effect b{color:var(--ink);font-weight:650}
+.row{display:grid;grid-template-columns:122px minmax(0,1fr);gap:20px}.row time{color:var(--link);font-weight:650;font-size:15px;padding-top:1px}.item .effect{margin-top:10px;background:var(--panel);border-radius:8px;padding:10px 14px}.effect b{color:var(--ink);font-weight:650}
 .cite{font-size:12px;vertical-align:super;line-height:0;text-decoration:none;padding:0 2px;font-weight:600}.regime .cite{color:inherit}.src{font-size:15px;color:var(--ink-2);padding-left:26px}.src li{padding:4px 0}.src li:target{background:var(--apricot)}
 .notes{list-style:none;font-size:15px;color:var(--ink-2);margin-bottom:52px}.notes li{padding:5px 0}.list a{text-decoration:none}.list h2{font-size:21px;margin-bottom:6px}
-@media(max-width:760px){.areas{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:640px){body{font-size:16px}.in{padding:0 20px}.hero{padding-bottom:40px}h1{margin-top:40px}h2{font-size:24px}.lede{font-size:17.5px}.band{padding:48px 0}.areas a{padding:16px 18px 18px;font-size:14.5px}.charts{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr);gap:2px}.regime{padding:22px 20px}
+@media(max-width:760px){.areas .in{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){body{font-size:16px}.in{padding:0 20px}.hero{padding-bottom:40px}h1{margin-top:40px}h2{font-size:24px}.lede{font-size:17.5px}.band{padding:48px 0}.areas .in{padding-block:6px 10px;gap:0 20px}.areas a{padding:12px 0;font-size:14.5px}.charts{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr);gap:2px}.regime{padding:22px 20px}
 table,tbody{display:block}thead{display:none}tr{display:grid;grid-template-columns:1fr auto;padding:12px 0;border-bottom:1px solid var(--line)}td{border:0;padding:1px 0;text-align:right}td:first-child{min-width:0}td:nth-child(3){text-align:left}td:nth-child(5){display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 """
@@ -181,21 +180,21 @@ def render(c, data):
     band = lambda title, body, cls="", attr="": f'<section class="band {cls}"{attr}><div class="in"><h2>{title}</h2>{body}</div></section>'
     since, top = c["since"], movers(ind, c["since"])
     g = {name: f"g{i}" for i, name in enumerate(GROUPS)}
-    home = {x["key"]: s["group"] for s in c["sections"] for x in s["charts"]}   # 표의 영역 색을 본문 차트와 맞춘다
-    rows = "".join(f'<tr class="{g[home.get(k, r["group"])]}"><td>{html.escape(r["name"])}<small>{home.get(k, r["group"])}</small></td><td>{fmt(r["value"], r["unit"])}</td><td>{"1주 전보다" if r["freq"] in ("일간", "주간") else "직전 발표보다"} {value(ind, k, "chg", False)}</td>'
+    home = {x["key"]: s["group"] for s in c["sections"] for x in s["charts"]}   # 표의 영역 이름을 본문 차트가 실린 곳과 맞춘다
+    rows = "".join(f'<tr><td>{html.escape(r["name"])}<small>{home.get(k, r["group"])}</small></td><td>{fmt(r["value"], r["unit"])}</td><td>{"1주 전보다" if r["freq"] in ("일간", "주간") else "직전 발표보다"} {value(ind, k, "chg", False)}</td>'
                    f'<td>평소의 {r["times"]:.1f}배<span class="bar" style="width:{r["times"] / top[0][1]["times"] * 84:.0f}px"></span></td><td>{day(r["date"], r["freq"])}</td></tr>' for k, r in top)
     H = [f'<h1>{tx(c["headline"])}</h1><p class="lede">{tx(c["lede"])}</p><p class="meta">{c["date"]} 발행, 지표 {len(ind)}개를 {data["made"]}에 수집</p></div></header>',
-         '<nav class="areas" aria-label="영역별 요약">' + "".join(f'<a class="{g[s["group"]]}" href="#{g[s["group"]]}"><b>{s["group"]}</b>{html.escape(CITE.sub("", TOKEN.sub(lambda m: value(ind, *m.groups()), s["state"])))}</a>' for s in c["sections"]) + "</nav>",
+         '<nav class="areas" aria-label="영역별 요약"><div class="in">' + "".join(f'<a href="#{g[s["group"]]}"><b>{s["group"]}</b>{html.escape(CITE.sub("", TOKEN.sub(lambda m: value(ind, *m.groups()), s["state"])))}</a>' for s in c["sections"]) + "</div></nav>",
          '<section class="band"><div class="in"><h2>이번 주 핵심</h2><ol class="points">' + "".join(f'<li><h3>{tx(p["title"])}</h3><p>{tx(p["body"])}</p></li>' for p in c["points"]) + "</ol>"
          f'<div class="regime"><h3>{tx(c["regime"]["title"])}</h3><p>{tx(c["regime"]["body"])}</p></div></div></section>']
     if top: H.append(band("이번 주 크게 움직인 지표", f'<p class="sub">{since} 이후 새로 나온 값 가운데 최근 약 5년의 평균 움직임보다 1.5배 이상 크게 변한 것</p><table><thead><tr><th>지표</th><th>현재</th><th>변화</th><th>평소와 비교</th><th>기준일</th></tr></thead><tbody>{rows}</tbody></table>', "flush"))
-    for s in c["sections"]:
+    for i, s in enumerate(c["sections"]):
         H.append(band(s["group"], f'<div class="body"><p class="state">{tx(s["state"])}</p>' + "".join(f"<p>{tx(b)}</p>" for b in s["body"]) + "</div>"
-                      + '<div class="charts">' + "".join(chart(x, ind[x["key"]]) for x in s["charts"]) + "</div>", f'tint {g[s["group"]]}', f' id="{g[s["group"]]}"'))
-    H.append(band("무슨 일이 있었나", "".join(dated(n, f'<p class="effect"><b>지표로 보면</b> {tx(n["effect"])}</p>') for n in c["news"])))
-    H.append(band("서로 엇갈리는 신호", "".join(item(x["title"], x["body"]) for x in c["conflicts"]), "sunk"))
-    if c.get("review"): H.append(band("지난주에 지켜보자고 한 것", "".join(item(x["title"], x["body"]) for x in c["review"])))
-    H.append(band("다가오는 일정", "".join(dated(n) for n in c["calendar"]), "flush" if c.get("review") else ""))
+                      + '<div class="charts">' + "".join(chart(x, ind[x["key"]]) for x in s["charts"]) + "</div>", "" if i % 2 else "sunk", f' id="{g[s["group"]]}"'))
+    H.append(band("무슨 일이 있었나", "".join(dated(n, f'<p class="effect"><b>지표로 보면</b> {tx(n["effect"])}</p>') for n in c["news"]), "sunk"))
+    H.append(band("서로 엇갈리는 신호", "".join(item(x["title"], x["body"]) for x in c["conflicts"])))
+    if c.get("review"): H.append(band("지난주에 지켜보자고 한 것", "".join(item(x["title"], x["body"]) for x in c["review"]), "flush"))
+    H.append(band("다가오는 일정", "".join(dated(n) for n in c["calendar"]), "flush"))
     H.append(band("다음 리포트에서 확인할 것", "".join(item(x["title"], x["body"]) for x in c["watch"]), "deep"))
     notes = '<ul class="notes">' + "".join(f"<li>{tx(n)}</li>" for n in c["notes"]) + "</ul>"
     src = {s["id"]: s for s in c["sources"]}
