@@ -148,6 +148,7 @@ h1,h2,.regime h3{font-family:var(--display);font-weight:800;text-wrap:balance}h1
 .hero{--ink:#eef2f8;--muted:#9aa8bd;--line:rgba(154,168,189,.18);--accent:#86b2ee;--bull:#5fd39a;--bear:#ff8b7b;--tint:rgba(134,178,238,.12);--panel:#0c1522;background:radial-gradient(120% 90% at 85% 0%,var(--h-bg2),var(--h-bg) 60%);color:var(--ink)}
 .hero .in{padding-top:22px;padding-bottom:28px}.top{display:flex;justify-content:space-between;gap:16px;font-size:.88rem;margin-bottom:38px}.top a{color:var(--muted);text-decoration:none}.top a:hover{color:var(--ink);text-decoration:underline}
 .lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:24px 48px;align-items:start}.meta{color:var(--muted);font-size:.9rem;margin-top:14px}.lede{font-size:1.04rem;margin-top:22px}
+#copy{margin-top:22px;min-width:11.5em;min-height:44px;padding:0 20px;font:600 .95rem var(--sans);color:#0c1522;background:var(--ink);border:0;border-radius:8px;cursor:pointer}#copy:hover{background:#fff}#copy:active{background:var(--muted)}
 .hero .chart{background:none;border:0;padding:0}.hero .chart figcaption{display:grid;justify-content:stretch;gap:4px;text-align:right}.hero .chart b{font-weight:400;font-size:.95rem;color:var(--muted)}.hero .now{order:-1;font-size:clamp(2.4rem,5.5vw,4rem);font-weight:500;line-height:1.05;letter-spacing:-.03em}
 .areas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);margin-top:32px}.areas a{padding:18px 20px 4px;color:var(--muted);font-size:.85rem;line-height:1.65;text-decoration:none;border-left:1px solid var(--line)}.areas a:first-child{padding-left:0;border-left:0}
 .areas b{display:block;font-size:1.1rem;font-weight:600;color:var(--ink);margin-bottom:4px}.areas a:hover b{text-decoration:underline;text-underline-offset:4px}
@@ -172,12 +173,42 @@ document.querySelectorAll('svg[data-p]').forEach(s=>{const p=JSON.parse(s.datase
 const at=q=>{d.setAttribute('cx',q[0]);d.setAttribute('cy',q[1]);c.setAttribute('x1',q[0]);c.setAttribute('x2',q[0])};
 s.addEventListener('pointermove',e=>{const b=s.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*360;const q=p.reduce((a,z)=>Math.abs(z[0]-x)<Math.abs(a[0]-x)?z:a);at(q);s.classList.add('on');n.textContent=q[3];w.textContent=q[2]});
 s.addEventListener('pointerleave',()=>{at(l);s.classList.remove('on');n.textContent=n.dataset.now;w.textContent=w0})});
+const B=document.getElementById('copy'),B0=B.textContent;let T;
+B.addEventListener('click',async()=>{const t=JSON.parse(document.getElementById('plain').textContent);let ok=true;
+try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;a.readOnly=true;a.style.cssText='position:fixed;top:0;opacity:0';document.body.append(a);a.select();ok=document.execCommand('copy');a.remove();B.focus()}
+B.textContent=ok?'복사했습니다':'복사하지 못했습니다';clearTimeout(T);T=setTimeout(()=>B.textContent=B0,2500)});
 """
 
 HOME = "https://xpressionsuper.github.io/macro-dashboard/"
 HEAD = ('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title>'
         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@800&family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">'
         '<style>{css}</style></head><body>')
+
+
+def plain(c, data, order):
+    """복사 버튼이 넘겨주는 글. AI에 붙여 넣을 수 있게 차트는 숫자로, 출처는 주소까지 적는다."""
+    ind = data["indicators"]
+    def tx(t):
+        t = MARK.sub(r"\2", TOKEN.sub(lambda m: value(ind, *m.groups()), t))
+        return CITE.sub(lambda m: f"[{order.index(m[1]) + 1}]", t)
+    pairs = lambda xs: [f"### {tx(x['title'])}\n{tx(x['body'])}" for x in xs]
+    dated = lambda n: f"### {n['when']}: {tx(n['title'])}\n{tx(n['body'])}" + (f"\n지표로 보면: {tx(n['effect'])}" if n.get("effect") else "")
+    def line(title, k):
+        r = ind[k]; word = tone(k, r)[1]
+        past = [f"{n} 전 대비 {value(ind, k, f, False)}" for n, f in (("1개월", "m1"), ("3개월", "m3"), ("1년", "y1")) if r.get(f) is not None]
+        return f"- {title}: {fmt(r['value'], r['unit'])} ({day(r['date'], r['freq'])} 기준), {ago(r)} {value(ind, k, 'chg', False)}" + (f"({word})" if word else "") + "".join(", " + x for x in past) + (f", 최근 5년 값 중 순위 {r['pct5']}(0 최저, 100 최고)" if r.get("pct5") is not None else "")
+    src = {s["id"]: s for s in c["sources"]}
+    P = [f"# {tx(c['headline'])}", f"주간 매크로 리포트, {c['date']} 발행. 지표 수집 {data['made']}. {HOME}weekly/{c['date']}/", tx(c["lede"]),
+         "## 이번 주 핵심", *pairs(c["points"]), *pairs([c["regime"]])]
+    top = movers(ind, c["since"])
+    if top: P += [f"## 이번 주 크게 움직인 지표\n{c['since']} 이후 새로 나온 값 가운데 평소 움직임의 1.5배 이상 변한 것. 버팀목과 부담은 시장과 경기에 주는 영향.", "\n".join(line(r["name"], k) + f", 평소 움직임의 {r['times']:.1f}배" for k, r in top)]
+    for s in c["sections"]: P += [f"## {s['group']}", tx(s["state"]), *map(tx, s["body"]), "\n".join(line(x["title"], x["key"]) for x in s["charts"])]
+    P += ["## 무슨 일이 있었나", *map(dated, c["news"]), "## 서로 엇갈리는 신호", *pairs(c["conflicts"])]
+    if c.get("review"): P += ["## 지난주에 지켜보자고 한 것", *pairs(c["review"])]
+    P += ["## 다가오는 일정 (한국 시간)", *map(dated, c["calendar"]), "## 다음 리포트에서 확인할 것", *pairs(c["watch"]),
+          "## 읽을 때 주의할 점", "\n".join("- " + tx(n) for n in c["notes"]),
+          "## 출처", "\n".join(f"[{n}] {src[i]['title']}, {src[i]['publisher']}, {src[i]['url']}" for n, i in enumerate(order, 1))]
+    return "\n\n".join(P)
 
 
 def render(c, data):
@@ -202,7 +233,7 @@ def render(c, data):
                    f'<td>평소의 {r["times"]:.1f}배<span class="bar" style="width:{r["times"] / top[0][1]["times"] * 84:.0f}px"></span></td><td>{day(r["date"], r["freq"])}</td></tr>' for k, r in top)
     m = TOKEN.search(c["headline"])   # 첫 화면의 큰 숫자: 제목에 나온 지표, 없으면 가장 크게 움직인 지표
     k = m[1] if m else top[0][0] if top else c["sections"][0]["charts"][0]["key"]
-    H = [f'<div class="lead"><div><h1>{tx(c["headline"])}</h1><p class="meta">{c["date"]} 발행, 지표 {len(ind)}개를 {data["made"]}에 수집</p><p class="lede">{tx(c["lede"])}</p></div>'
+    H = [f'<div class="lead"><div><h1>{tx(c["headline"])}</h1><p class="meta">{c["date"]} 발행, 지표 {len(ind)}개를 {data["made"]}에 수집</p><p class="lede">{tx(c["lede"])}</p><button type="button" id="copy" aria-live="polite">리포트 전체 복사</button></div>'
          + chart(dict(key=k, title=ind[k]["name"]), ind) + "</div>"
          '<nav class="areas" aria-label="영역별 요약">' + "".join(f'<a href="#{g[s["group"]]}"><b>{s["group"]}</b>{tx(CITE.sub("", s["state"]))}</a>' for s in c["sections"]) + "</nav></div></header>",
          '<section class="band"><div class="in"><h2>이번 주 핵심</h2><ol class="points">' + "".join(f'<li><h3>{tx(p["title"])}</h3><p>{tx(p["body"])}</p></li>' for p in c["points"]) + "</ol>"
@@ -220,7 +251,7 @@ def render(c, data):
     src = {s["id"]: s for s in c["sources"]}
     H.append(band("읽을 때 주의할 점", notes + '<h2>출처</h2><ol class="src">' + "".join(f'<li id="s-{i}"><a href="{html.escape(src[i]["url"], quote=True)}" rel="noopener">{html.escape(src[i]["title"])}</a>, {html.escape(src[i]["publisher"])}</li>' for i in order) + "</ol>"))
     title = html.escape(re.sub(r"\[\[\w+\]\]", "", TOKEN.sub(lambda m: value(ind, *m.groups()), c["headline"])))
-    return (HEAD.format(title=title, css=CSS) + f'<main><header class="hero"><div class="in"><div class="top"><a href="{HOME}weekly/">주간 매크로 리포트</a><a href="{HOME}">대시보드 보기</a></div>{"".join(H)}</main><script>{JS}</script></body></html>')
+    return (HEAD.format(title=title, css=CSS) + f'<main><header class="hero"><div class="in"><div class="top"><a href="{HOME}weekly/">주간 매크로 리포트</a><a href="{HOME}">대시보드 보기</a></div>{"".join(H)}</main><script type="application/json" id="plain">{json.dumps(plain(c, data, order), ensure_ascii=False).replace("<", chr(92) + "u003c")}</script><script>{JS}</script></body></html>')
 
 
 def build(date, out):
