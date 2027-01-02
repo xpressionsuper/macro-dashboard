@@ -2,7 +2,7 @@ name: 주간 매크로 리포트
 
 on:
   schedule:
-    - cron: '17 19 * * 6'     # 일요일 04:17 KST. GitHub 예약이 4~6시간 밀리는 일이 잦아 아침에 나오도록 이르게 잡음
+    - cron: '7 16 * * 6'      # 일요일 01:07 KST. GitHub 예약이 4~6시간 밀리는 일이 잦아 아침에 나오도록 이르게 잡음
   workflow_dispatch:
     inputs:
       publish:
